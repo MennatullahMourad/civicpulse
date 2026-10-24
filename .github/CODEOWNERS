@@ -1,0 +1,6 @@
+# Shared contracts: a change here needs a review from these owners.
+/civicpulse/models.py            @MennatullahMourad @shimaa-mansour
+/civicpulse/evaluation.py        @MennatullahMourad @shimaa-mansour
+/civicpulse/environment.py       @MennatullahMourad @shimaa-mansour
+/civicpulse/config.py            @MennatullahMourad @shimaa-mansour
+/civicpulse/solvers/base.py      @MennatullahMourad @shimaa-mansour
