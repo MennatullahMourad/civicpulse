@@ -45,6 +45,8 @@ civicpulse/
 └── docs/
 ```
 
+Team guide (Arabic): [docs/CivicPulse_Team_Guide.pdf](docs/CivicPulse_Team_Guide.pdf) · AI prompt: [docs/AI_PROMPT.md](docs/AI_PROMPT.md)
+
 Files marked **shared contract** are used by every other module. Changing them needs team agreement
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
