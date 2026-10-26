@@ -1,8 +1,5 @@
 // Teams: one card per team with skills, status, shift time and current route.
 
-// Shift bar turns orange past this share of the shift limit.
-const SHIFT_WARN_SHARE = 0.75;
-
 Pages.teams = {
   title: "Teams",
   subtitle: "Response teams, their skills, shift time and current routes",
@@ -50,9 +47,9 @@ function teamCard(team, state) {
     : `<div class="route-empty">${team.status === "unavailable" ? "Unavailable, no route" : "No route. Ready for assignment."}</div>`;
 
   return `
-    <section class="card team-card">
+    <section class="card team-card lift">
       <div class="head">
-        <span class="cat-tile cat-team">${icon("truck", 20)}</span>
+        <span class="cat-tile cat-team">${icon("truck")}</span>
         <div><h3>${esc(team.name)}</h3><div class="muted small">${esc(team.id)} · ${fmt.coords(team.location)}</div></div>
         ${pill.team(team.status)}
       </div>
