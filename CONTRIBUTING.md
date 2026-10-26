@@ -11,8 +11,6 @@
 3. افتحي فولدر `civicpulse` من **File ← Open Folder**.
 4. `python -m venv .venv` وبعدها `.venv\Scripts\activate` وبعدها `pip install -r requirements.txt` وبعدها `pytest`.
 
-الشرح الكامل بمثال خطوة بخطوة في `docs/CivicPulse_Repo_Guide.pdf`.
-
 ## كل تاسك
 
 1. **ابدئي من `main` محدّث:** `git checkout main` وبعدها `git pull`.
