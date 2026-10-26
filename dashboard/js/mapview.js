@@ -24,22 +24,25 @@ const MapView = {
   },
 
   incidentIcon(inc) {
+    // Critical incidents with no team get a soft pulsing ring.
+    const pulse = inc.priority === "critical" && Derive.isUnassigned(inc);
     return L.divIcon({
       className: "",
-      html: `<div class="pin" style="--c:${STATUS_COLORS[inc.status]}">${icon(inc.category, 14)}</div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 30],
-      popupAnchor: [0, -28],
+      html: `<div class="pin-wrap">${pulse ? '<span class="pulse-ring"></span>' : ""}
+        <div class="pin" style="--c:${STATUS_COLORS[inc.status]}">${icon(inc.category)}</div></div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -30],
     });
   },
 
   teamIcon(team) {
     return L.divIcon({
       className: "",
-      html: `<div class="team-pin" style="--c:${TEAM_STATUS_COLORS[team.status]}">${icon("truck", 15)}</div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-      popupAnchor: [0, -14],
+      html: `<div class="team-pin" style="--c:${TEAM_STATUS_COLORS[team.status]}">${icon("truck")}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -15],
     });
   },
 
@@ -48,7 +51,7 @@ const MapView = {
     const eta = inc.eta_min == null ? "–" : inc.eta_min === 0 ? "On site" : `${inc.eta_min} min`;
     return `
       <div class="popup">
-        <div class="popup-head">${categoryTile(inc.category, 16)}
+        <div class="popup-head">${categoryTile(inc.category)}
           <div><strong>${esc(inc.id)} · ${LABELS.category[inc.category]}</strong><div class="muted">${esc(inc.area)}</div></div>
         </div>
         <p>${esc(inc.description)}</p>
@@ -71,7 +74,7 @@ const MapView = {
       : "<li class='muted'>No route</li>";
     return `
       <div class="popup">
-        <div class="popup-head"><span class="cat-tile cat-team">${icon("truck", 16)}</span>
+        <div class="popup-head"><span class="cat-tile cat-team">${icon("truck")}</span>
           <div><strong>${esc(team.name)}</strong><div class="muted">${esc(team.id)}</div></div>
         </div>
         <div class="popup-pills">${pill.team(team.status)} ${team.skills.map(pill.skill).join(" ")}</div>
@@ -105,14 +108,14 @@ const MapView = {
     return layer;
   },
 
-  /** Dashed line from each team through its route, in order. */
+  /** Dashed line from each team through its route, in order. The dashes drift slowly (style.css). */
   addRoutes(map, state) {
     const layer = L.layerGroup().addTo(map);
     for (const team of state.teams) {
       const stops = team.route.map((id) => Derive.incident(state, id)).filter(Boolean);
       if (!stops.length) continue;
       L.polyline([team.location, ...stops.map((i) => i.location)], {
-        color: TEAM_STATUS_COLORS[team.status], weight: 3, opacity: 0.85, dashArray: "6 6",
+        color: TEAM_STATUS_COLORS[team.status], weight: 3, opacity: 0.85, dashArray: "6 6", className: "route-line",
       }).bindTooltip(team.name, { sticky: true }).addTo(layer);
     }
     return layer;
