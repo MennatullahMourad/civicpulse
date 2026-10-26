@@ -4,12 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CivicPulse · Operations Center</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Operations dashboard. Reads all data from the API (see api/main.py). -->
-  <main id="app"></main>
+  <!-- Operations dashboard. Reads all data through js/api.js (mock JSON or the API). -->
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#overview">
+        <span class="brand-logo" data-icon="shield"></span>
+        <span>
+          <span class="brand-name">CivicPulse</span>
+          <span class="brand-tag">Smart Community Response</span>
+        </span>
+      </a>
+
+      <nav class="nav">
+        <div class="nav-group">Workspace</div>
+        <a href="#overview" data-route="overview"><span data-icon="grid"></span>Overview</a>
+
+        <div class="nav-group">Operations</div>
+        <a href="#map" data-route="map"><span data-icon="map"></span>Map</a>
+        <a href="#reports" data-route="reports"><span data-icon="file"></span>Reports</a>
+        <a href="#work-orders" data-route="work-orders"><span data-icon="clipboard"></span>Work Orders</a>
+        <a href="#alerts" data-route="alerts"><span data-icon="bell"></span>Alerts</a>
+
+        <div class="nav-group">Management</div>
+        <a href="#analytics" data-route="analytics"><span data-icon="chart"></span>Analytics</a>
+        <a href="#teams" data-route="teams"><span data-icon="users"></span>Teams</a>
+        <a href="#members" data-route="members"><span data-icon="user"></span>Members</a>
+        <a href="#settings" data-route="settings"><span data-icon="settings"></span>Settings</a>
+      </nav>
+
+      <div class="sidebar-user">
+        <span class="avatar">OP</span>
+        <span>
+          <span class="user-name">Operator</span>
+          <span class="user-role">Dispatch desk</span>
+        </span>
+        <span class="chev" data-icon="chevron"></span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Operations Center</h1>
+          <p id="page-subtitle" class="subtitle"></p>
+        </div>
+        <div class="topbar-right">
+          <div class="chip" title="Simulation clock, minutes since the start of the run">
+            <span data-icon="clock"></span><span id="sim-time">–</span>
+          </div>
+          <div class="chip"><span data-icon="calendar"></span><span id="today"></span></div>
+          <a class="bell" href="#overview" title="Items needing attention">
+            <span data-icon="bell"></span><span id="bell-count" class="bell-count" hidden></span>
+          </a>
+          <div class="topbar-user">
+            <span class="avatar">OP</span>
+            <span>
+              <span class="user-name">Operator</span>
+              <span class="user-role">Operations</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/chartjs/chart.umd.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/derive.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/mapview.js"></script>
+  <script src="js/pages/overview.js"></script>
+  <script src="js/pages/map.js"></script>
+  <script src="js/pages/reports.js"></script>
+  <script src="js/pages/teams.js"></script>
+  <script src="js/pages/analytics.js"></script>
+  <script src="js/pages/placeholder.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
