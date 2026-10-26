@@ -7,7 +7,7 @@ function placeholderPage(title, iconName, text) {
     mount(view) {
       view.innerHTML = `
         <div class="card placeholder">
-          <span class="placeholder-icon">${icon(iconName, 32)}</span>
+          <span class="placeholder-icon">${icon(iconName)}</span>
           <h2>${title}</h2>
           <p class="muted">${text}</p>
           <a class="btn btn-primary" href="#overview">Back to Overview</a>

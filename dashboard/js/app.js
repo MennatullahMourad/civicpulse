@@ -1,9 +1,12 @@
 // Hash router: #overview, #map, #reports, #teams, #analytics (+ placeholder pages).
 // Route forms: #map/INC-003 focuses one incident; #reports?status=validated pre-sets a filter.
 
+const SIDEBAR_KEY = "civicpulse.sidebarCollapsed";
+
 const App = {
   state: null,
   cleanup: null,
+  firstRender: true,
 
   parseHash() {
     const raw = decodeURIComponent(location.hash.slice(1)) || "overview";
@@ -34,6 +37,13 @@ const App = {
       console.error(err);
       view.innerHTML = `<div class="card error">Could not render this page: ${esc(err.message)}</div>`;
     }
+
+    // Fade-and-slide in; restart the animation on every page change.
+    view.classList.remove("page-enter");
+    void view.offsetWidth;
+    view.classList.add("page-enter");
+
+    if (App.firstRender) { countUp(view); App.firstRender = false; }
   },
 
   renderTopbar() {
@@ -45,16 +55,41 @@ const App = {
     bell.hidden = n === 0;
   },
 
+  setupSidebar() {
+    const btn = document.getElementById("sidebar-toggle");
+    const apply = (collapsed) => {
+      document.body.classList.toggle("sidebar-collapsed", collapsed);
+      const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+      btn.innerHTML = icon(collapsed ? "expand" : "collapse");
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    };
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(SIDEBAR_KEY) === "1"; } catch { /* storage blocked */ }
+    apply(collapsed);
+    btn.addEventListener("click", () => {
+      collapsed = !collapsed;
+      apply(collapsed);
+      try { localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0"); } catch { /* storage blocked */ }
+      // Maps and charts on the page need to fit their new width.
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+    });
+  },
+
   async start() {
     hydrateIcons();
+    setupCharts();
+    App.setupSidebar();
     document.getElementById("today").textContent = new Date().toLocaleDateString("en-US", {
       weekday: "long", year: "numeric", month: "long", day: "numeric",
     });
+    const view = document.getElementById("view");
+    view.innerHTML = skeleton.page();
     try {
       App.state = await Api.getState();
     } catch (err) {
       console.error(err);
-      document.getElementById("view").innerHTML = `
+      view.innerHTML = `
         <div class="card error">
           <h3>Could not load data</h3>
           <p>${esc(err.message)}</p>

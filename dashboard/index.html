@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CivicPulse · Operations Center</title>
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -11,38 +12,40 @@
   <!-- Operations dashboard. Reads all data through js/api.js (mock JSON or the API). -->
   <div class="layout">
     <aside class="sidebar">
-      <a class="brand" href="#overview">
-        <span class="brand-logo" data-icon="shield"></span>
-        <span>
-          <span class="brand-name">CivicPulse</span>
-          <span class="brand-tag">Smart Community Response</span>
-        </span>
-      </a>
+      <div class="brand">
+        <a href="#overview" class="brand-link" aria-label="CivicPulse, go to Overview">
+          <img class="brand-full" src="assets/logo-sidebar.png" alt="CivicPulse – Smart Community Response">
+          <img class="brand-mark" src="assets/logo-mark.png" alt="CivicPulse">
+        </a>
+        <button id="sidebar-toggle" class="icon-btn sidebar-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <span data-icon="collapse"></span>
+        </button>
+      </div>
 
       <nav class="nav">
         <div class="nav-group">Workspace</div>
-        <a href="#overview" data-route="overview"><span data-icon="grid"></span>Overview</a>
+        <a href="#overview" data-route="overview" title="Overview"><span data-icon="grid"></span><span class="label">Overview</span></a>
 
         <div class="nav-group">Operations</div>
-        <a href="#map" data-route="map"><span data-icon="map"></span>Map</a>
-        <a href="#reports" data-route="reports"><span data-icon="file"></span>Reports</a>
-        <a href="#work-orders" data-route="work-orders"><span data-icon="clipboard"></span>Work Orders</a>
-        <a href="#alerts" data-route="alerts"><span data-icon="bell"></span>Alerts</a>
+        <a href="#map" data-route="map" title="Map"><span data-icon="map"></span><span class="label">Map</span></a>
+        <a href="#reports" data-route="reports" title="Reports"><span data-icon="file"></span><span class="label">Reports</span></a>
+        <a href="#work-orders" data-route="work-orders" title="Work Orders"><span data-icon="clipboard"></span><span class="label">Work Orders</span></a>
+        <a href="#alerts" data-route="alerts" title="Alerts"><span data-icon="bell"></span><span class="label">Alerts</span></a>
 
         <div class="nav-group">Management</div>
-        <a href="#analytics" data-route="analytics"><span data-icon="chart"></span>Analytics</a>
-        <a href="#teams" data-route="teams"><span data-icon="users"></span>Teams</a>
-        <a href="#members" data-route="members"><span data-icon="user"></span>Members</a>
-        <a href="#settings" data-route="settings"><span data-icon="settings"></span>Settings</a>
+        <a href="#analytics" data-route="analytics" title="Analytics"><span data-icon="chart"></span><span class="label">Analytics</span></a>
+        <a href="#teams" data-route="teams" title="Teams"><span data-icon="users"></span><span class="label">Teams</span></a>
+        <a href="#members" data-route="members" title="Members"><span data-icon="user"></span><span class="label">Members</span></a>
+        <a href="#settings" data-route="settings" title="Settings"><span data-icon="settings"></span><span class="label">Settings</span></a>
       </nav>
 
       <div class="sidebar-user">
         <span class="avatar">OP</span>
-        <span>
+        <span class="label">
           <span class="user-name">Operator</span>
           <span class="user-role">Dispatch desk</span>
         </span>
-        <span class="chev" data-icon="chevron"></span>
+        <span class="chev label" data-icon="chevron"></span>
       </div>
     </aside>
 
@@ -50,14 +53,14 @@
       <header class="topbar">
         <div>
           <h1 id="page-title">Operations Center</h1>
-          <p id="page-subtitle" class="subtitle"></p>
+          <p id="page-subtitle" class="subtitle">Real-time monitoring and response management</p>
         </div>
         <div class="topbar-right">
           <div class="chip" title="Simulation clock, minutes since the start of the run">
-            <span data-icon="clock"></span><span id="sim-time">–</span>
+            <span data-icon="clock"></span><span id="sim-time">Loading…</span>
           </div>
           <div class="chip"><span data-icon="calendar"></span><span id="today"></span></div>
-          <a class="bell" href="#overview" title="Items needing attention">
+          <a class="bell" href="#overview" title="Items needing attention" aria-label="Items needing attention">
             <span data-icon="bell"></span><span id="bell-count" class="bell-count" hidden></span>
           </a>
           <div class="topbar-user">
@@ -70,12 +73,13 @@
         </div>
       </header>
 
-      <main id="view" class="view"></main>
+      <main id="view" class="view" aria-live="polite"></main>
     </div>
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/chartjs/chart.umd.js"></script>
+  <script src="vendor/lucide/lucide.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/derive.js"></script>
   <script src="js/ui.js"></script>
