@@ -52,7 +52,9 @@ Files marked **shared contract** are used by every other module. Changing them n
 
 ## Setup
 
-Python 3.11 or newer.
+**In the browser (recommended):** on the repository page click **Code → Codespaces → Create codespace on main**. Dependencies install automatically; then run `pytest` in the terminal.
+
+**On your own machine:** Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/MennatullahMourad/civicpulse.git

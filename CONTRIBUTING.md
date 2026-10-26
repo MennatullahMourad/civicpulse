@@ -4,21 +4,18 @@
 
 ## أول مرة
 
-1. ثبّتي **Git** و**Python 3.11** أو أحدث.
-2. لو مش متعودة على الـ terminal، ثبّتي **GitHub Desktop** من desktop.github.com.
-3. اعملي clone للـ repo، وجهّزي البيئة زي ما هو مكتوب في `README.md`.
-4. شغّلي `pytest`. المفروض كل الـ tests تبقى passed أو skipped، ومفيش ولا واحد failed.
+1. افتحي صفحة الـ repo، ودوسي الزرار الأخضر **Code** ← **Codespaces** ← **Create codespace on main**.
+2. هيفتحلك VS Code جوه المتصفح، وهيثبّت المكتبات لوحده أول مرة.
+3. في الـ terminal اللي تحت، اكتبي `pytest`. المفروض كل الـ tests تبقى passed أو skipped، ومفيش ولا واحد failed.
+4. المرات الجاية افتحي نفس الـ codespace من **Code** ← **Codespaces**، ولما تخلصي اعمليله **Stop**.
 
 ## كل تاسك
 
-1. **ابدئي من `main` محدّث:** اعملي pull قبل ما تبدئي.
-2. **اعملي branch جديد للتاسك**، واسمه يوضح الشغل، مثلاً:
-   - `feature/aco`
-   - `feature/intake-duplicates`
-   - `fix/evaluation-shift-limit`
-3. **اشتغلي واعملي commits صغيرة** برسائل واضحة، زي `add duplicate check in intake`.
-4. **شغّلي `pytest`** قبل ما ترفعي.
-5. **اعملي push للـ branch، وافتحي Pull Request** على `main`، واكتبي فيه رقم الـ issue (`Closes #12`).
+1. **ابدئي من `main` محدّث:** `git checkout main` وبعدها `git pull`.
+2. **اعملي branch جديد للتاسك:** `git checkout -b feature/intake`، والاسم يوضح الشغل.
+3. **اشتغلي، وشغّلي `pytest`** قبل ما ترفعي.
+4. **ارفعي:** `git add .` وبعدها `git commit -m "add duplicate check"` وبعدها `git push -u origin feature/intake`.
+5. **افتحي Pull Request:** من صفحة الـ repo دوسي **Compare & pull request**، واكتبي رقم الـ issue (`Closes #12`).
 6. **استني الموافقة**، وبعدها يتعمل merge.
 
 ممنوع الرفع على `main` مباشرة.
