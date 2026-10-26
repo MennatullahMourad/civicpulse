@@ -2,12 +2,16 @@
 
 # طريقة العمل على المشروع
 
-## أول مرة
+## أول مرة (Windows)
 
-1. ثبّتي **Python 3.11** أو أحدث، و**Git**، و**VS Code**.
-2. في VS Code دوسي `Ctrl+Shift+P`، واكتبي **Git: Clone**، والصقي لينك الـ repo، واختاري فولدر تحفظي فيه المشروع.
-3. جهّزي البيئة زي ما هو مكتوب في `README.md`.
-4. شغّلي `pytest`. المفروض كل الـ tests تبقى passed أو skipped، ومفيش ولا واحد failed.
+1. ثبّتي **Python 3.11** (علّمي على Add python.exe to PATH)، و**Git**، و**VS Code**.
+2. في الـ terminal بتاع VS Code:
+   - `git config --global user.name "اسمك"` و`git config --global user.email "إيميل GitHub"`
+   - `cd Desktop` وبعدها `git clone https://github.com/MennatullahMourad/civicpulse.git`
+3. افتحي فولدر `civicpulse` من **File ← Open Folder**.
+4. `python -m venv .venv` وبعدها `.venv\Scripts\activate` وبعدها `pip install -r requirements.txt` وبعدها `pytest`.
+
+الشرح الكامل بمثال خطوة بخطوة في `docs/CivicPulse_Repo_Guide.pdf`.
 
 ## كل تاسك
 
