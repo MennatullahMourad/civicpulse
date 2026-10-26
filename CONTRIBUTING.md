@@ -4,10 +4,10 @@
 
 ## أول مرة
 
-1. افتحي صفحة الـ repo، ودوسي الزرار الأخضر **Code** ← **Codespaces** ← **Create codespace on main**.
-2. هيفتحلك VS Code جوه المتصفح، وهيثبّت المكتبات لوحده أول مرة.
-3. في الـ terminal اللي تحت، اكتبي `pytest`. المفروض كل الـ tests تبقى passed أو skipped، ومفيش ولا واحد failed.
-4. المرات الجاية افتحي نفس الـ codespace من **Code** ← **Codespaces**، ولما تخلصي اعمليله **Stop**.
+1. ثبّتي **Python 3.11** أو أحدث، و**Git**، و**VS Code**.
+2. في VS Code دوسي `Ctrl+Shift+P`، واكتبي **Git: Clone**، والصقي لينك الـ repo، واختاري فولدر تحفظي فيه المشروع.
+3. جهّزي البيئة زي ما هو مكتوب في `README.md`.
+4. شغّلي `pytest`. المفروض كل الـ tests تبقى passed أو skipped، ومفيش ولا واحد failed.
 
 ## كل تاسك
 
@@ -15,7 +15,7 @@
 2. **اعملي branch جديد للتاسك:** `git checkout -b feature/intake`، والاسم يوضح الشغل.
 3. **اشتغلي، وشغّلي `pytest`** قبل ما ترفعي.
 4. **ارفعي:** `git add .` وبعدها `git commit -m "add duplicate check"` وبعدها `git push -u origin feature/intake`.
-5. **افتحي Pull Request:** من صفحة الـ repo دوسي **Compare & pull request**، واكتبي رقم الـ issue (`Closes #12`).
+5. **افتحي Pull Request من المتصفح:** من صفحة الـ repo على GitHub دوسي **Compare & pull request**، واكتبي رقم الـ issue (`Closes #12`).
 6. **استني الموافقة**، وبعدها يتعمل merge.
 
 ممنوع الرفع على `main` مباشرة.
