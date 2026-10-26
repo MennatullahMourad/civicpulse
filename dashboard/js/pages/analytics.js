@@ -1,4 +1,6 @@
 // Analytics: solver comparison (nearest, greedy, aco) per scenario from experiment results.
+// While data.sample is true nothing on this page may read as a result: no winner tiles,
+// no "best value" highlighting, and "Sample data" labels everywhere.
 
 // Fixed solver order and colours; a solver keeps its colour on every chart.
 const SOLVERS = ["nearest", "greedy", "aco"];
@@ -18,36 +20,38 @@ Pages.analytics = {
   subtitle: "Solver comparison across experiment scenarios",
 
   async mount(view) {
-    view.innerHTML = `<div class="card empty">Loading experiment results…</div>`;
+    view.innerHTML = `<div class="chart-grid">${METRICS.map(() => skeleton.card(280)).join("")}</div>`;
     const data = await Api.getAnalytics();
     const rows = data.rows;
+    const sample = data.sample;
     const scenarios = [...new Set(rows.map((r) => r.scenario))];
     const get = (sc, solver) => rows.find((r) => r.scenario === sc && r.solver === solver);
+    const sampleBadge = sample ? '<span class="badge badge-sample">Sample data</span>' : "";
 
     view.innerHTML = `
-      ${data.sample ? `
+      ${sample ? `
         <div class="sample-banner">
-          ${icon("flask", 22)}
+          ${icon("flask")}
           <span class="badge badge-sample">Sample data</span>
-          <span>These numbers are placeholders, not real experiment results. They will be replaced by
-          <code>experiments/results/summary.csv</code> once the experiments run.</span>
-        </div>` : ""}
-      <section class="kpis kpis-3">${summaryTiles(scenarios, get)}</section>
+          <span>These numbers are placeholders, not experiment results, and show no winner on purpose.
+          They will be replaced by <code>experiments/results/summary.csv</code> once the experiments run.</span>
+        </div>` : `<section class="kpis kpis-3">${summaryTiles(scenarios, get)}</section>`}
       <div class="chart-grid">
         ${METRICS.map((m, n) => `
-          <section class="card chart-card">
-            <div class="card-head"><h2>${m.title}</h2>${data.sample ? '<span class="badge badge-sample">Sample data</span>' : ""}</div>
+          <section class="card chart-card lift">
+            <div class="card-head"><h2>${m.title}</h2>${sampleBadge}</div>
             <p>${m.note}</p>
             <div class="chart-box"><canvas id="chart-${n}" role="img" aria-label="${m.title} by scenario and solver"></canvas></div>
           </section>`).join("")}
       </div>
       <section class="card">
-        <div class="card-head"><h2>Results table</h2><span class="muted small">Best value per scenario in green</span></div>
-        <div class="table-wrap">${resultsTable(scenarios, get)}</div>
+        <div class="card-head">
+          <h2>Results table ${sampleBadge}</h2>
+          ${sample ? "" : '<span class="muted small">Best value per scenario in green</span>'}
+        </div>
+        <div class="table-wrap">${resultsTable(scenarios, get, !sample)}</div>
       </section>`;
 
-    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    Chart.defaults.color = "#334155";
     const charts = METRICS.map((m, n) => new Chart(view.querySelector(`#chart-${n}`), {
       type: "bar",
       data: {
@@ -64,13 +68,12 @@ Pages.analytics = {
         })),
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { position: "top", align: "end", labels: { usePointStyle: true, pointStyle: "rectRounded", boxWidth: 10 } },
           tooltip: {
             callbacks: {
+              title: (items) => scenarioLabel(scenarios[items[0].dataIndex]),
               label(ctx) {
                 const std = ctx.dataset.std?.[ctx.dataIndex];
                 return ` ${ctx.dataset.label}: ${fmt.num(ctx.parsed.y, m.digits)}${std != null ? ` ± ${fmt.num(std, m.digits)}` : ""}`;
@@ -80,7 +83,7 @@ Pages.analytics = {
         },
         scales: {
           x: { grid: { display: false }, border: { color: "#c3c2b7" }, ticks: { maxRotation: 0, autoSkip: false } },
-          y: { beginAtZero: true, grid: { color: "#eef1f6" }, border: { display: false } },
+          y: { ...AXIS, beginAtZero: true },
         },
       },
       plugins: m.std ? [errorBars] : [],
@@ -117,7 +120,7 @@ const errorBars = {
   },
 };
 
-/** Headline numbers computed from the rows: how often ACO wins and by how much. */
+/** Headline numbers from real results only: how often ACO wins and by how much. */
 function summaryTiles(scenarios, get) {
   let wins = 0;
   const gains = [];
@@ -132,16 +135,16 @@ function summaryTiles(scenarios, get) {
   const tiles = [
     { ic: "chart", tone: "blue", label: "Scenarios compared", value: scenarios.length, sub: `${SOLVERS.length} solvers each` },
     { ic: "check", tone: "green", label: "ACO lowest J", value: `${wins}<small> / ${gains.length}</small>`, sub: "Scenarios where ACO beats both baselines" },
-    { ic: "activity", tone: "cyan", label: "ACO vs best baseline", value: avgGain == null ? "–" : `${fmt.num(avgGain, 1)}<small> %</small>`, sub: "Mean reduction in objective J" },
+    { ic: "activity", tone: "cyan", label: "ACO vs best baseline", value: avgGain == null ? "–" : `${fmt.num(avgGain, 1)}<small> %</small>`, sub: "Mean change in objective J (positive = ACO lower)" },
   ];
   return tiles.map((k) => `
-    <div class="card kpi">
-      <span class="ic ic-${k.tone}">${icon(k.ic, 22)}</span>
+    <div class="card kpi lift">
+      <span class="ic ic-${k.tone}">${icon(k.ic)}</span>
       <div><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>
     </div>`).join("");
 }
 
-function resultsTable(scenarios, get) {
+function resultsTable(scenarios, get, markBest) {
   const cols = METRICS.map((m) => m.key);
   const head = `<tr><th>Scenario</th><th>Solver</th>${METRICS.map((m) => `<th class="nowrap">${m.title}</th>`).join("")}</tr>`;
   const body = scenarios.map((sc) => {
@@ -152,7 +155,7 @@ function resultsTable(scenarios, get) {
       return `<tr>
         ${n === 0 ? `<td rowspan="${SOLVERS.length}"><strong>${scenarioLabel(sc)}</strong></td>` : ""}
         <td class="nowrap"><i class="legend-dot" style="--c:${SOLVER_COLORS[solver]};display:inline-block;margin-right:6px"></i>${LABELS.solver[solver]}</td>
-        ${METRICS.map((m) => `<td class="num ${r[m.key] === best[m.key] ? "best" : ""}">${fmt.num(r[m.key], m.digits)}${m.std ? ` <span class="muted">± ${fmt.num(r[m.std], m.digits)}</span>` : ""}</td>`).join("")}
+        ${METRICS.map((m) => `<td class="num ${markBest && r[m.key] === best[m.key] ? "best" : ""}">${fmt.num(r[m.key], m.digits)}${m.std ? ` <span class="muted">± ${fmt.num(r[m.std], m.digits)}</span>` : ""}</td>`).join("")}
       </tr>`;
     }).join("");
   }).join("");
