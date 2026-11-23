@@ -1,15 +1,47 @@
-// All calls to the backend go through here.
-// While the API is not ready, USE_MOCK = true reads dashboard/mock/*.json instead.
-// The API must return exactly the same shapes as the mock files (see dashboard/README.md).
+// All calls to the backend go through here. The API returns the shapes in dashboard/README.md.
+//
+// The dashboard reads the live API at API_BASE. If the API is not running, it falls back to
+// mock/*.json so the page still opens, shows an "offline" banner, and keeps actions disabled.
+// Add ?mock to the address to force the mock data.
 const API_BASE = "http://127.0.0.1:8000";
-const USE_MOCK = true;
+const FORCE_MOCK = new URLSearchParams(location.search).has("mock");
 
 const Api = {
+  live: false,   // true once /state answered from the API
+
+  async _fetchJson(url, options = {}) {
+    const res = await fetch(url, { cache: "no-store", ...options });
+    let body = null;
+    try { body = await res.json(); } catch { /* empty or non-JSON body */ }
+    if (!res.ok) {
+      const detail = body && body.detail ? (typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)) : `HTTP ${res.status}`;
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  },
+
   async _get(mockFile, apiPath) {
-    const url = USE_MOCK ? `mock/${mockFile}` : `${API_BASE}${apiPath}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error(`${url} returned ${res.status}`);
-    return res.json();
+    if (!FORCE_MOCK) {
+      try {
+        const data = await this._fetchJson(`${API_BASE}${apiPath}`);
+        this.live = true;
+        return data;
+      } catch (err) {
+        if (err.status) throw err;            // the API answered with an error: show it
+        this.live = false;                    // the API is not running: use the mock files
+      }
+    }
+    return this._fetchJson(`mock/${mockFile}`);
+  },
+
+  _post(path, body) {
+    return this._fetchJson(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
   },
 
   /** Simulation snapshot: time, scenario, summary, incidents, teams, proposal, messages. */
@@ -20,5 +52,15 @@ const Api = {
   /** Experiment summary: { sample, rows: [{ scenario, solver, ...means }] }. */
   getAnalytics() {
     return this._get("analytics.json", "/analytics");
+  },
+
+  /** Run a solver on the open incidents. The result becomes state.proposal. */
+  plan(solver = "aco", seed = 0) {
+    return this._post("/plan", { solver, seed });
+  },
+
+  /** The operator approves the pending proposal; ASSIGN goes to each team. */
+  approve(planId) {
+    return this._post("/plan/approve", { plan_id: planId });
   },
 };

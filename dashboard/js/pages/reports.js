@@ -93,7 +93,7 @@ Pages.reports = {
             <td class="nowrap num">${fmt.simClock(i.reported_at)}</td>
             <td class="nowrap num ${late ? "late-text" : ""}">${Derive.isOpen(i) ? fmt.duration(Derive.waited(i, state.time)) : "–"}</td>
             <td class="nowrap num">${eta}</td>
-            <td class="nowrap">${Derive.isUnassigned(i) ? disabledButton("Assign") + " " : ""}<a class="btn btn-ghost" href="#map/${i.id}">Map</a></td>
+            <td class="nowrap">${Derive.isUnassigned(i) ? actionButton("Assign", "btn-ghost", "plan") + " " : ""}<a class="btn btn-ghost" href="#map/${i.id}">Map</a></td>
           </tr>`;
       }).join("") || `<tr><td colspan="12">${emptyState("No incidents match these filters.")}</td></tr>`;
     }

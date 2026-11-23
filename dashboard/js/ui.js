@@ -118,10 +118,34 @@ function categoryTile(cat) {
   return `<span class="cat-tile cat-${cat}" title="${LABELS.category[cat] || ""}">${icon(cat)}</span>`;
 }
 
-// Actions that need the backend. They stay disabled until issue #17 wires them up.
-const PENDING_TIP = "Connected in #17";
-function disabledButton(label, cls = "btn-ghost") {
-  return `<span class="tip" data-tip="${PENDING_TIP}" tabindex="0"><button class="btn ${cls}" disabled>${label}</button></span>`;
+// Actions that need the backend (Api.live). Without the API they show disabled, with a tip.
+const OFFLINE_TIP = "Start the API to use this: uvicorn api.main:app";
+function disabledButton(label, cls = "btn-ghost", tip = OFFLINE_TIP) {
+  return `<span class="tip" data-tip="${esc(tip)}" tabindex="0"><button class="btn ${cls}" disabled>${label}</button></span>`;
+}
+
+/** A button that runs App.actions[action] on click. `data` becomes data-* attributes. */
+function actionButton(label, cls, action, data = {}) {
+  if (!Api.live) return disabledButton(label, cls);
+  const attrs = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(String(v))}"`).join("");
+  return `<button class="btn ${cls}" data-action="${action}"${attrs}>${label}</button>`;
+}
+
+/** Short message in the corner. tone: "ok" | "error" | "info". */
+function toast(message, tone = "info") {
+  let box = document.getElementById("toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "toasts";
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+  }
+  const el = document.createElement("div");
+  el.className = `toast toast-${tone}`;
+  el.textContent = message;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add("toast-out"); setTimeout(() => el.remove(), 300); }, 4500);
 }
 
 function emptyState(text) {

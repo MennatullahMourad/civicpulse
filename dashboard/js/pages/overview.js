@@ -134,7 +134,7 @@ function attentionBlock(s) {
             </div>
             <div class="actions">
               ${c.list.length
-                ? `${disabledButton(`Assign now ${icon("arrow")}`, c.btn)} <a class="btn btn-ghost" href="${c.link}">Review</a>`
+                ? `${actionButton(`Assign now ${icon("arrow")}`, c.btn, "plan")} <a class="btn btn-ghost" href="${c.link}">Review</a>`
                 : `<span class="attention-clear">${icon("check")} All clear</span>`}
             </div>
           </div>`).join("")}
@@ -174,7 +174,7 @@ function highPriorityCard(state, s) {
   const rows = urgent.slice(0, HIGH_PRIORITY_ROWS).map((i) => {
     const waited = Derive.waited(i, state.time);
     const late = Derive.isWaitingLong(i, state.time);
-    const action = Derive.isUnassigned(i) ? disabledButton("Assign") : `<a class="btn btn-ghost" href="#map/${i.id}">View</a>`;
+    const action = Derive.isUnassigned(i) ? actionButton("Assign", "btn-ghost", "plan") : `<a class="btn btn-ghost" href="#map/${i.id}">View</a>`;
     return `
       <li class="issue">
         ${categoryTile(i.category)}
