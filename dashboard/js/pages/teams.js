@@ -15,10 +15,14 @@ Pages.teams = {
           </div>
           <div class="team-summary">
             <span class="muted">${state.proposal ? "A plan proposal is waiting for approval." : "No pending plan proposal."}</span>
-            ${disabledButton("Approve plan", "btn-primary")}
+            ${solverPicker()}
+            ${state.proposal
+              ? actionButton(`Approve plan ${icon("check")}`, "btn-primary", "approve", { plan: state.proposal.plan_id })
+              : disabledButton("Approve plan", "btn-primary", Api.live ? "Run a solver first" : OFFLINE_TIP)}
           </div>
         </div>
       </section>
+      ${state.proposal ? proposalCard(state.proposal, state) : ""}
       <div class="team-grid">${state.teams.map((t) => teamCard(t, state)).join("")}</div>`;
   },
 };
@@ -68,6 +72,59 @@ function teamCard(team, state) {
       <div>
         <div class="section-label">Current route (${team.route.length})</div>
         ${route}
+      </div>
+    </section>`;
+}
+
+// ---------- Plan proposal (#17) ----------
+
+const SOLVER_LABELS = { aco: "ACO", greedy: "Greedy", nearest: "Nearest" };
+
+function solverPicker() {
+  if (!Api.live) return disabledButton(`Run solver ${icon("route")}`, "btn-ghost");
+  return `
+    <span class="solver-pick">
+      <label class="sr-only" for="solver-select">Solver</label>
+      <select id="solver-select">
+        ${Object.entries(SOLVER_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}
+      </select>
+      ${actionButton(`Run solver ${icon("route")}`, "btn-ghost", "plan", { picker: "solver-select" })}
+    </span>`;
+}
+
+function proposalCard(p, state) {
+  const m = p.metrics;
+  const routes = Object.entries(p.routes).filter(([, r]) => r.length);
+  const team = (id) => Derive.team(state, id);
+  const tiles = [
+    ["Objective J", fmt.num(m.objective, 0), "lower is better"],
+    ["Worst critical arrival", `${fmt.num(m.max_critical_response, 1)} min`, "from now"],
+    ["Total travel", `${fmt.num(m.total_travel, 0)} min`, "all routes"],
+    ["Unassigned", fmt.num(m.n_unassigned), "no team can take them"],
+    ["Solver time", `${fmt.num(m.runtime_sec * 1000, 0)} ms`, SOLVER_LABELS[p.solver] || p.solver],
+  ];
+  return `
+    <section class="card proposal lift">
+      <div class="card-head">
+        <h3>${icon("route")} Plan proposal #${p.plan_id} <span class="pill pill-plain">${esc(SOLVER_LABELS[p.solver] || p.solver)}</span></h3>
+        <span class="muted small">Approve to send ASSIGN to each team. Incidents not started yet are replanned.</span>
+      </div>
+      <div class="proposal-metrics">
+        ${tiles.map(([label, value, sub]) => `
+          <div><div class="section-label">${label}</div><strong>${value}</strong><div class="muted small">${sub}</div></div>`).join("")}
+      </div>
+      <div class="proposal-routes">
+        ${routes.length ? routes.map(([teamId, route]) => `
+          <div class="proposal-route">
+            <strong>${esc(team(teamId) ? team(teamId).name : teamId)}</strong>
+            <ol>${route.map((id) => {
+              const inc = Derive.incident(state, id);
+              return `<li>${inc ? categoryTile(inc.category) : ""}<a href="#map/${id}">${esc(id)}</a>
+                ${inc ? pill.priority(inc.priority) : ""}
+                <span class="muted small">arrives in ${fmt.num(p.arrivals[id], 1)} min</span></li>`;
+            }).join("")}</ol>
+          </div>`).join("") : emptyState("No new work in this plan.")}
+        ${p.unassigned.length ? `<div class="proposal-route"><strong>Unassigned</strong><div class="muted small">${p.unassigned.map(esc).join(", ")}</div></div>` : ""}
       </div>
     </section>`;
 }

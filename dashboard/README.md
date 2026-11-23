@@ -19,14 +19,29 @@ Pages use hash routing: `#overview`, `#map`, `#reports`, `#teams`, `#analytics`.
 `#map/INC-003` opens one incident on the map; `#reports?status=unassigned&priority=high`
 opens Reports with filters set. Work Orders, Alerts, Members and Settings are placeholders.
 
-## Mock data and the real API
+## Live API and mock data
 
-All data goes through `js/api.js`:
+Start the API from the repository root, then serve the dashboard:
 
-| `USE_MOCK` | `Api.getState()` reads | `Api.getAnalytics()` reads |
+```bash
+uvicorn api.main:app            # http://127.0.0.1:8000
+python -m http.server 5500 -d dashboard
+```
+
+All data goes through `js/api.js`. The dashboard reads `GET /state` and `GET /analytics` from the
+API. If the API is not running, it falls back to `mock/state.json` and `mock/analytics.json`,
+shows a yellow "offline" banner and keeps the action buttons disabled. Add `?mock` to the address
+(`http://localhost:5500/?mock`) to force the mock data.
+
+Actions (live API only):
+
+| Button | Where | Calls |
 |---|---|---|
-| `true` (now) | `mock/state.json` | `mock/analytics.json` |
-| `false` | `GET {API_BASE}/state` | `GET {API_BASE}/analytics` |
+| Assign, Assign now | Overview, Reports | `POST /plan` with ACO, then opens Teams |
+| Run solver (ACO, Greedy, Nearest) | Teams | `POST /plan` with the chosen solver |
+| Approve plan | Teams, when a proposal exists | `POST /plan/approve`, then reloads `/state` |
+
+A solver that is not written yet answers 501 and the page shows that message.
 
 **The API must return exactly the shapes below.** The mock files are the contract: if the
 API returns the same JSON, the dashboard works by flipping `USE_MOCK` to `false`.
@@ -140,7 +155,6 @@ Send `"sample": false` for real experiment results.
 - `js/derive.js` copies `ESCALATION_WAIT_MIN` and the enum values from `config.py` and
   `models.py`. Update it if those change.
 
-Assign and Approve buttons are disabled until the API actions are wired up in #17.
 
 ## Files
 

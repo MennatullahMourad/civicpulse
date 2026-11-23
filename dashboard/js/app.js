@@ -46,6 +46,50 @@ const App = {
     if (App.firstRender) { countUp(view); App.firstRender = false; }
   },
 
+  /** Reload /state and redraw the current page. */
+  async refresh() {
+    App.state = await Api.getState();
+    App.renderTopbar();
+    await App.render();
+  },
+
+  // Buttons with data-action="name" run App.actions[name](button).
+  actions: {
+    async plan(btn) {
+      const picker = btn.dataset.picker && document.getElementById(btn.dataset.picker);
+      const solver = picker ? picker.value : "aco";
+      const plan = await Api.plan(solver);
+      const n = Object.values(plan.routes).reduce((sum, r) => sum + r.length, 0);
+      toast(`${SOLVER_LABELS[solver] || solver} planned ${n} incident${n === 1 ? "" : "s"}. Review and approve it on Teams.`, "ok");
+      if (location.hash.startsWith("#teams")) await App.refresh();
+      else { App.state = await Api.getState(); App.renderTopbar(); location.hash = "#teams"; }
+    },
+    async approve(btn) {
+      const result = await Api.approve(Number(btn.dataset.plan));
+      toast(`Plan approved: ASSIGN sent for ${result.assignments.length} incident${result.assignments.length === 1 ? "" : "s"}.`, "ok");
+      await App.refresh();
+    },
+  },
+
+  setupActions() {
+    document.addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-action]");
+      if (!btn || btn.disabled || !App.actions[btn.dataset.action]) return;
+      event.preventDefault();
+      const label = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add("busy");
+      try {
+        await App.actions[btn.dataset.action](btn);
+      } catch (err) {
+        console.error(err);
+        toast(err.status === 501 ? err.message : `Could not complete the action: ${err.message}`, "error");
+      } finally {
+        if (btn.isConnected) { btn.disabled = false; btn.classList.remove("busy"); btn.innerHTML = label; }
+      }
+    });
+  },
+
   renderTopbar() {
     const s = App.state;
     document.getElementById("sim-time").textContent = `Sim ${fmt.simClock(s.time)} · ${s.scenario} #${s.seed}`;
@@ -100,6 +144,14 @@ const App = {
       return;
     }
     App.renderTopbar();
+    App.setupActions();
+    if (!Api.live) {
+      const banner = document.createElement("div");
+      banner.className = "offline-banner";
+      banner.innerHTML = `${icon("alert")} <span>${FORCE_MOCK ? "Mock data (?mock)." : "The API is not running, so this is mock data."}
+        Actions are disabled. Start it from the repository root with <code>uvicorn api.main:app</code> and reload.</span>`;
+      document.querySelector(".main").prepend(banner);
+    }
     window.addEventListener("hashchange", App.render);
     App.render();
   },
