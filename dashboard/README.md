@@ -44,7 +44,7 @@ Times are minutes since the start of the simulation. Locations are `[lat, lon]`.
   "summary": { "avg_response_min": 24.6 },   // number, or null before any arrival
   "incidents": [ /* Incident */ ],
   "teams": [ /* Team */ ],
-  "proposal": null,               // pending plan proposal; shape decided in #17
+  "proposal": null,               // pending plan proposal, or null (shape below)
   "messages": [ /* Message */ ]
 }
 ```
@@ -80,6 +80,17 @@ they follow from `category` (config.CATEGORY_SKILL, config.SERVICE_TIME_MIN).
 | `route` | string[] | incident ids still to do, in order. An `in_progress` incident comes first. Empty when `available` or `unavailable` |
 | `shift_limit` | number | minutes, config.SHIFT_LIMIT_MIN (480) |
 | `used_time` | number | minutes already committed |
+
+**Proposal** (set by `POST /plan`, cleared by `POST /plan/approve`)
+
+| Field | Type | Values / meaning |
+|---|---|---|
+| `plan_id` | number | id to send to `POST /plan/approve` |
+| `solver` | string | `aco`, `nearest` or `greedy` |
+| `routes` | {team id: incident id[]} | new work per team, in order |
+| `unassigned` | string[] | incidents no team can take |
+| `arrivals` | {incident id: minutes} | planned arrival time from now |
+| `metrics` | object | `objective`, `weighted_response`, `max_critical_response`, `total_travel`, `n_unassigned`, `runtime_sec` (from evaluation.evaluate) |
 
 **Message** (agent log, from messaging.Message)
 
