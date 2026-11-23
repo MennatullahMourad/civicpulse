@@ -70,13 +70,16 @@ DUPLICATE_WINDOW_MIN = 60.0
 AGING_RATE_PER_HOUR = 0.25      # weight multiplier growth per waiting hour (PROPOSED)
 ESCALATION_WAIT_MIN = 120.0
 
-# --- ACO defaults; tune on our data, do not report these as final ----------
+# --- ACO parameters ----------------------------------------------------------
+# Tuned in experiments/tune_aco.py (#16): one parameter at a time on a tuning set of instances,
+# then checked against the previous values (n_ants 20, alpha 1, beta 2, rho 0.1) on a separate
+# validation set. Re-run the tuning once scenarios.generate (#3) exists.
 ACO_DEFAULTS = {
-    "n_ants": 20,
+    "n_ants": 40,
     "n_iterations": 200,
-    "alpha": 1.0,
-    "beta": 2.0,
-    "rho": 0.1,
+    "alpha": 0.5,
+    "beta": 5.0,
+    "rho": 0.05,
     "patience": 50,   # stop early after this many iterations without improvement
     "seed": 0,
 }
