@@ -1,4 +1,4 @@
- """Simulation clock: drives the agents through time.
+"""Simulation clock: drives the agents through time.
 
 Used two ways:
   * static: one coordination round on a snapshot (experiments)
