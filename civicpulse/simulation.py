@@ -108,6 +108,7 @@ class Simulation:
         self._failed = False
 
         self._plan_key: tuple | None = None        # state the last plan was made for
+        self._proposal_key: tuple | None = None    # state the pending proposal was made for
         self._proposal_plan = None                  # pending plan the current plan_id belongs to
         self._plan_counter = 0
 
@@ -280,8 +281,9 @@ class Simulation:
             agent = IncidentAgent(incident, self.bus)
             self.incident_agents[incident.id] = agent
             self.bus.register(agent)
-            if incident.status in (IncidentStatus.REPORTED, IncidentStatus.NEEDS_REVIEW):
+            if incident.status == IncidentStatus.REPORTED:
                 # Scenario incidents are already checked: they enter validated.
+                # A needs_review report (from intake) waits for the operator.
                 agent.transition(IncidentStatus.VALIDATED, now)
             else:
                 agent.announce(now)
@@ -346,14 +348,37 @@ class Simulation:
         the set of open incidents / free teams is different from the last plan."""
         coordinator = self.coordinator
         if coordinator.pending_plan is not None:
-            return                               # the operator is still looking at a proposal
+            if self._proposal_key == self._stale_key():
+                return                           # the operator is still looking at a valid proposal
+            coordinator.pending_plan = None      # the world moved on: never approve a stale plan
         if not coordinator._open_incidents():
             self._plan_key = None
             return
         if coordinator.should_replan(now) or self._current_key() != self._plan_key:
-            coordinator.plan(now)
-            if coordinator.pending_plan is None:
-                self._plan_key = self._current_key()
+            self._run_round(now)
+
+    def _run_round(self, now: float) -> None:
+        coordinator = self.coordinator
+        coordinator.plan(now)
+        if coordinator.pending_plan is None:
+            self._plan_key = self._current_key()
+        else:
+            self._proposal_key = self._stale_key()
+
+    def replan(self, solver=None) -> None:
+        """The operator asks for a new proposal now, optionally with another solver
+        (which then also makes the later automatic proposals)."""
+        if solver is not None:
+            self.solver = self.coordinator.solver = solver
+        self.coordinator.pending_plan = None
+        self._run_round(self.time)
+
+    def _stale_key(self) -> tuple:
+        """A pending proposal is only valid while this stays the same: open incidents,
+        free teams, and the jobs in progress (which a plan keeps first on their routes)."""
+        started = tuple(sorted((i.id, i.assigned_team) for i in self.incidents.values()
+                               if i.status == IncidentStatus.IN_PROGRESS))
+        return self._current_key(), started
 
     def _stalled(self) -> bool:
         """No team has work, nothing is coming, and the last planning round gave nothing."""

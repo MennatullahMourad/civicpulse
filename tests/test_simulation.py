@@ -315,3 +315,29 @@ def test_runs_on_generated_scenario():
     sim = Simulation("normal", 1, solver())
     sim.run_until_done()
     assert all(i.status in TERMINAL for i in sim.incidents.values())
+
+
+def test_a_pending_proposal_is_replaced_when_the_world_changes():
+    """Dashboard mode: time moves while the operator has not approved yet. A proposal that no
+    longer matches the open incidents / free teams / jobs in progress is never kept."""
+    sim = Simulation("team_failure", 1, ACOSolver(seed=0, n_iterations=20), auto_approve=False)
+    sim.tick(0)
+    sim.approve()
+    for _ in range(40):
+        sim.tick(15)
+        state = sim.state()                      # must not fail on a stale proposal
+        if state["proposal"]:
+            by_id = {i["id"]: i for i in state["incidents"]}
+            for route in state["proposal"]["routes"].values():
+                for j in route:
+                    assert by_id[j]["status"] in ("validated", "assigned", "in_progress")
+
+
+def test_needs_review_incident_waits_for_the_operator():
+    sim = Simulation("normal", 1, ACOSolver(seed=0, n_iterations=20))
+    incident = Incident(id="INC-900", category="pothole", location=TAHRIR, priority="high",
+                        required_skill="roads", service_time=45.0, reported_at=0.0,
+                        status=IncidentStatus.NEEDS_REVIEW)
+    sim.add_incident(incident)
+    sim.run_until_done()
+    assert sim.incidents["INC-900"].status == IncidentStatus.NEEDS_REVIEW
