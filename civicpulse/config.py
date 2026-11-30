@@ -71,9 +71,11 @@ AGING_RATE_PER_HOUR = 0.25      # weight multiplier growth per waiting hour (PRO
 ESCALATION_WAIT_MIN = 120.0
 
 # --- ACO parameters ----------------------------------------------------------
-# Tuned in experiments/tune_aco.py (#16): one parameter at a time on a tuning set of instances,
-# then checked against the previous values (n_ants 20, alpha 1, beta 2, rho 0.1) on a separate
-# validation set. Re-run the tuning once scenarios.generate (#3) exists.
+# Tuned in experiments/tune_aco.py (#16): one parameter at a time, first on random instances
+# (where these values beat the earlier n_ants 20, alpha 1, beta 2, rho 0.1), then re-run on the
+# six scenarios. On the scenarios the grid suggested alpha 1 + rho 0.1, but that combination lost
+# to these values on the separate validation seeds, so these values are kept.
+# Results: docs/figures/aco_*.
 ACO_DEFAULTS = {
     "n_ants": 40,
     "n_iterations": 200,

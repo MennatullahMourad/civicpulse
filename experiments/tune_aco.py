@@ -183,6 +183,14 @@ def validate(problems, chosen: dict, seeds: list[int]) -> tuple[list[dict], dict
     return rows, result
 
 
+def recommend(chosen: dict, result: dict) -> dict:
+    """Keep the tuning-set choice only if it also wins on the validation set;
+    otherwise keep the current defaults."""
+    base = {k: config.ACO_DEFAULTS[k] for k in GRID}
+    wins = result["chosen_better"] > result["default_better"] and result["mean_improvement_pct"] > 0
+    return chosen if wins else base
+
+
 # ----------------------------------------------------------------------- plots
 def plot_parameters(summary: list[dict], path: Path) -> None:
     import matplotlib
@@ -218,7 +226,7 @@ def plot_convergence(problems, chosen: dict, path: Path) -> None:
             ax.plot(range(1, len(history) + 1), [h / history[0] for h in history], label=inst, lw=1.6)
     ax.set_xlabel("iteration")
     ax.set_ylabel("best J / best J after iteration 1")
-    ax.set_title("ACO convergence with the chosen parameters")
+    ax.set_title("ACO convergence with the recommended parameters")
     ax.grid(alpha=.3)
     ax.legend(fontsize=8)
     fig.tight_layout()
@@ -258,7 +266,9 @@ def main() -> None:
     write_csv(OUT / "validation.csv", vrows)
     print(result)
 
-    plot_convergence(instances(valid_seeds[:1] + valid_seeds[-1:]), chosen, OUT / "convergence.png")
+    final = recommend(chosen, result)
+    print("Recommended:", final, "(new)" if final == chosen else "(keep config.ACO_DEFAULTS)")
+    plot_convergence(instances(valid_seeds[:1] + valid_seeds[-1:]), final, OUT / "convergence.png")
     print(f"Saved to {OUT}")
 
 

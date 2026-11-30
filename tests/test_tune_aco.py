@@ -27,3 +27,14 @@ def test_random_problem_is_reproducible_and_every_skill_is_covered():
     assert [i.location for i in a.incidents] == [i.location for i in b.incidents]
     held = set().union(*(t.skills for t in a.teams))
     assert held == set(config.SKILLS)
+
+
+def test_recommend_keeps_defaults_unless_validation_agrees():
+    from civicpulse import config
+    from experiments.tune_aco import GRID, recommend
+    base = {k: config.ACO_DEFAULTS[k] for k in GRID}
+    new = {**base, "alpha": base["alpha"] + 1}
+    lost = {"chosen_better": 24, "default_better": 68, "mean_improvement_pct": -0.2}
+    won = {"chosen_better": 40, "default_better": 8, "mean_improvement_pct": 1.5}
+    assert recommend(new, lost) == base
+    assert recommend(new, won) == new
