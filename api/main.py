@@ -198,7 +198,7 @@ def create_plan(body: PlanRequest) -> dict:
         sim.replan(solver)
         plan = coordinator.pending_plan
         if plan is None:
-            raise HTTPException(409, "No open incidents to plan")
+            raise HTTPException(409, "No team can take the open incidents right now")
         problem = coordinator.build_problem(sim.time)
         metrics = evaluate(plan, problem)
         if not metrics.feasible:   # no solver may ever ship a plan that breaks a constraint

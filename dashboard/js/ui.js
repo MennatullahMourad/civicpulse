@@ -16,6 +16,7 @@ const ICON_NAMES = {
   truck: "Truck", route: "Route", arrow: "ArrowRight", chevron: "ChevronRight", more: "EllipsisVertical",
   check: "CircleCheck", flask: "FlaskConical", messages: "MessagesSquare", pie: "ChartPie",
   bars: "ChartBar", gauge: "Gauge", hourglass: "Hourglass", collapse: "PanelLeftClose", expand: "PanelLeftOpen",
+  play: "Play", pause: "Pause", step: "StepForward", restart: "RotateCcw", ok: "Check", no: "X",
   // Incident categories
   fire: "Flame", pothole: "Construction", streetlight: "Lightbulb", drainage: "Droplets", traffic_sign: "Signpost",
 };

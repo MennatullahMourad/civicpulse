@@ -15,7 +15,9 @@ const App = {
     return { name, param, query: Object.fromEntries(new URLSearchParams(query)) };
   },
 
-  async render() {
+  /** Draw the current page. `keep`: a data refresh of the same page (time moved, an action
+   *  finished): keep the scroll position and skip the page-change animation. */
+  async render({ keep = false } = {}) {
     const { name, param, query } = App.parseHash();
     const page = Pages[name] || Pages.overview;
     const route = Pages[name] ? name : "overview";
@@ -26,16 +28,24 @@ const App = {
     document.getElementById("page-subtitle").textContent = page.subtitle;
 
     const view = document.getElementById("view");
-    window.scrollTo(0, 0);
+    const scrollY = window.scrollY;
+    if (keep) view.style.minHeight = `${view.offsetHeight}px`;   // no jump while the page redraws
+    else window.scrollTo(0, 0);
     const token = (App.renderToken = (App.renderToken || 0) + 1);
     try {
-      const cleanup = (await page.mount(view, { state: App.state, param, query })) || null;
+      const cleanup = (await page.mount(view, { state: App.state, param, query, keep })) || null;
       // The user may have navigated away while an async page was loading.
       if (token !== App.renderToken) { if (cleanup) cleanup(); return; }
       App.cleanup = cleanup;
     } catch (err) {
       console.error(err);
       view.innerHTML = `<div class="card error">Could not render this page: ${esc(err.message)}</div>`;
+    }
+
+    if (keep) {
+      view.style.minHeight = "";
+      window.scrollTo(0, scrollY);
+      return;
     }
 
     // Fade-and-slide in; restart the animation on every page change.
@@ -47,10 +57,10 @@ const App = {
   },
 
   /** Reload /state and redraw the current page. */
-  async refresh() {
+  async refresh({ keep = false } = {}) {
     App.state = await Api.getState();
     App.renderTopbar();
-    await App.render();
+    await App.render({ keep });
   },
 
   // Buttons with data-action="name" run App.actions[name](button).
@@ -68,6 +78,12 @@ const App = {
       const result = await Api.approve(Number(btn.dataset.plan));
       toast(`Plan approved: ASSIGN sent for ${result.assignments.length} incident${result.assignments.length === 1 ? "" : "s"}.`, "ok");
       await App.refresh();
+    },
+    async review(btn) {
+      const accept = btn.dataset.accept === "1";
+      const inc = await Api.review(btn.dataset.id, accept);
+      toast(accept ? `${inc.id} accepted: it joins the next plan.` : `${inc.id} rejected.`, accept ? "ok" : "info");
+      await App.refresh({ keep: true });
     },
   },
 
@@ -97,6 +113,7 @@ const App = {
     const n = Derive.stats(s).attentionCount;
     bell.textContent = n;
     bell.hidden = n === 0;
+    Simbar.update();
   },
 
   setupSidebar() {
@@ -145,6 +162,7 @@ const App = {
     }
     App.renderTopbar();
     App.setupActions();
+    Simbar.mount();
     if (!Api.live) {
       const banner = document.createElement("div");
       banner.className = "offline-banner";
@@ -152,7 +170,11 @@ const App = {
         Actions are disabled. Start it from the repository root with <code>uvicorn api.main:app</code> and reload.</span>`;
       document.querySelector(".main").prepend(banner);
     }
-    window.addEventListener("hashchange", App.render);
+    // With the live API, every page change reads /state again: time and reports move on.
+    window.addEventListener("hashchange", () => (Api.live ? App.refresh().catch((err) => {
+      console.error(err);
+      toast(`Could not reload the data: ${err.message}`, "error");
+    }) : App.render()));
     App.render();
   },
 };

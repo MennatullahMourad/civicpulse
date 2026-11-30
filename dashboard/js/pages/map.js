@@ -7,8 +7,10 @@ const MAP_HIDDEN_BY_DEFAULT = new Set(["resolved", "rejected"]);
 Pages.map = {
   title: "Live Map",
   subtitle: "Incidents, response teams and their current routes across Cairo",
+  saved: null,   // map view and toggles kept across live refreshes (time moved)
 
-  mount(view, { state, param }) {
+  mount(view, { state, param, keep }) {
+    const saved = keep ? Pages.map.saved : null;
     const s = Derive.stats(state);
     const focus = param ? Derive.incident(state, param) : null;
 
@@ -21,7 +23,7 @@ Pages.map = {
             <ul class="legend-list">
               ${INCIDENT_STATUSES.map((st) => `
                 <li><label class="toggle">
-                  <input type="checkbox" data-status="${st}" ${MAP_HIDDEN_BY_DEFAULT.has(st) && focus?.status !== st ? "" : "checked"}>
+                  <input type="checkbox" data-status="${st}" ${(saved ? saved.statuses[st] : !(MAP_HIDDEN_BY_DEFAULT.has(st) && focus?.status !== st)) ? "checked" : ""}>
                   <i class="legend-dot" style="--c:${STATUS_COLORS[st]}"></i>${LABELS.status[st]}
                 </label><span class="count">${s.byStatus[st] || 0}</span></li>`).join("")}
             </ul>
@@ -33,8 +35,8 @@ Pages.map = {
                 <li><i class="legend-sq" style="--c:${TEAM_STATUS_COLORS[st]}"></i>${LABELS.teamStatus[st]}
                 <span class="count">${s.teamsByStatus[st] || 0}</span></li>`).join("")}
             </ul>
-            <label class="toggle" style="margin-top:12px"><input type="checkbox" id="show-teams" checked> Show teams</label>
-            <label class="toggle"><input type="checkbox" id="show-routes" checked> Show routes</label>
+            <label class="toggle" style="margin-top:12px"><input type="checkbox" id="show-teams" ${!saved || saved.teams ? "checked" : ""}> Show teams</label>
+            <label class="toggle"><input type="checkbox" id="show-routes" ${!saved || saved.routes ? "checked" : ""}> Show routes</label>
           </section>
           <section class="card">
             <h3>Categories</h3>
@@ -63,16 +65,28 @@ Pages.map = {
       setVisible(statusLayers[cb.dataset.status], cb.checked);
       cb.addEventListener("change", () => setVisible(statusLayers[cb.dataset.status], cb.checked));
     });
-    view.querySelector("#show-teams").addEventListener("change", (e) => setVisible(teams, e.target.checked));
-    view.querySelector("#show-routes").addEventListener("change", (e) => setVisible(routes, e.target.checked));
+    const showTeams = view.querySelector("#show-teams"), showRoutes = view.querySelector("#show-routes");
+    setVisible(teams, showTeams.checked);
+    setVisible(routes, showRoutes.checked);
+    showTeams.addEventListener("change", (e) => setVisible(teams, e.target.checked));
+    showRoutes.addEventListener("change", (e) => setVisible(routes, e.target.checked));
 
-    if (focus) {
+    if (saved) {
+      map.setView(saved.center, saved.zoom, { animate: false });
+    } else if (focus) {
       map.setView(focus.location, 14);
       setTimeout(() => markers[focus.id].openPopup(), 50);
     } else {
       MapView.fit(map, [...s.open.map((i) => i.location), ...state.teams.map((t) => t.location)]);
     }
 
-    return () => map.remove();
+    return () => {
+      Pages.map.saved = {
+        center: map.getCenter(), zoom: map.getZoom(),
+        statuses: Object.fromEntries([...view.querySelectorAll("[data-status]")].map((cb) => [cb.dataset.status, cb.checked])),
+        teams: showTeams.checked, routes: showRoutes.checked,
+      };
+      map.remove();
+    };
   },
 };

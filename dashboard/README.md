@@ -29,7 +29,8 @@ python -m http.server 5500 -d dashboard
 ```
 
 All data goes through `js/api.js`. The dashboard reads `GET /state` and `GET /analytics` from the
-API. If the API is not running, it falls back to `mock/state.json` and `mock/analytics.json`,
+API, which runs the real simulation (`civicpulse/simulation.py`): the agents, their messages and
+every plan come from it. With the live API, every page change reads `/state` again. If the API is not running, it falls back to `mock/state.json` and `mock/analytics.json`,
 shows a yellow "offline" banner and keeps the action buttons disabled. Add `?mock` to the address
 (`http://localhost:5500/?mock`) to force the mock data.
 
@@ -40,6 +41,16 @@ Actions (live API only):
 | Assign, Assign now | Overview, Reports | `POST /plan` with ACO, then opens Teams |
 | Run solver (ACO, Greedy, Nearest) | Teams | `POST /plan` with the chosen solver |
 | Approve plan | Teams, when a proposal exists | `POST /plan/approve`, then reloads `/state` |
+| Accept, Reject | Reports, on a `needs_review` incident | `POST /incidents/{id}/review` |
+| Scenario, Seed, Restart | bar under the header | `POST /reset` with the scenario and seed |
+| Advance | bar under the header | `POST /tick` with the chosen step (5, 15, 30 or 60 min) |
+| Play / Pause | bar under the header | `POST /tick` every 1.5 s until paused or the shift (8 h) ends |
+| Auto-approve plans | bar under the header | approves each proposal before the next step |
+
+Without "Auto-approve plans", Play pauses when a new proposal appears, so the operator can review
+it on Teams. While a proposal waits, teams keep working on routes already approved but get no new
+ones. A proposal that no longer matches the situation (a job started or finished, a team failed,
+a report arrived) is replaced by a new one; a round that gives no team new work makes no proposal.
 
 A solver that is not written yet answers 501 and the page shows that message.
 
@@ -96,7 +107,7 @@ they follow from `category` (config.CATEGORY_SKILL, config.SERVICE_TIME_MIN).
 | `shift_limit` | number | minutes, config.SHIFT_LIMIT_MIN (480) |
 | `used_time` | number | minutes already committed |
 
-**Proposal** (set by `POST /plan`, cleared by `POST /plan/approve`)
+**Proposal** (made by the coordinator when the situation changes, or by `POST /plan`; cleared by `POST /plan/approve`)
 
 | Field | Type | Values / meaning |
 |---|---|---|

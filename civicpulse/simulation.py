@@ -360,10 +360,20 @@ class Simulation:
     def _run_round(self, now: float) -> None:
         coordinator = self.coordinator
         coordinator.plan(now)
+        plan = coordinator.pending_plan
+        if plan is not None and not self._adds_work(plan):
+            # Nothing for the operator to approve: the routes only repeat jobs already in
+            # progress, and the open incidents could not be given to any team.
+            coordinator.pending_plan = None
         if coordinator.pending_plan is None:
             self._plan_key = self._current_key()
         else:
             self._proposal_key = self._stale_key()
+
+    def _adds_work(self, plan) -> bool:
+        """True if the plan gives a team at least one incident it has not started."""
+        return any(self.incidents[j].status != IncidentStatus.IN_PROGRESS
+                   for route in plan.routes.values() for j in route)
 
     def replan(self, solver=None) -> None:
         """The operator asks for a new proposal now, optionally with another solver

@@ -63,4 +63,19 @@ const Api = {
   approve(planId) {
     return this._post("/plan/approve", { plan_id: planId });
   },
+
+  /** Advance simulated time; returns the new /state. */
+  tick(minutes) {
+    return this._post("/tick", { minutes });
+  },
+
+  /** The operator accepts (validated) or rejects a needs_review report. */
+  review(incidentId, accept) {
+    return this._post(`/incidents/${encodeURIComponent(incidentId)}/review`, { accept });
+  },
+
+  /** Start again with a scenario and seed. */
+  reset(scenario, seed) {
+    return this._post("/reset", { scenario, seed });
+  },
 };

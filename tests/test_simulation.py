@@ -341,3 +341,17 @@ def test_needs_review_incident_waits_for_the_operator():
     sim.add_incident(incident)
     sim.run_until_done()
     assert sim.incidents["INC-900"].status == IncidentStatus.NEEDS_REVIEW
+
+
+def test_a_proposal_that_adds_no_work_is_not_shown():
+    """Dashboard mode: every pending proposal gives some team at least one new incident."""
+    for seed in range(3):
+        sim = Simulation("team_failure", seed, ACOSolver(seed=0, n_iterations=20), auto_approve=False)
+        for _ in range(35):
+            sim.tick(15)
+            state = sim.state()
+            if state["proposal"]:
+                status = {i["id"]: i["status"] for i in state["incidents"]}
+                assert any(status[j] != "in_progress"
+                           for route in state["proposal"]["routes"].values() for j in route)
+                sim.approve()

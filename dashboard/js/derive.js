@@ -7,6 +7,8 @@ const CONFIG = {
   PRIORITY_LEVELS: ["critical", "high", "medium", "low"],
   CATEGORIES: ["fire", "pothole", "streetlight", "drainage", "traffic_sign"],
   SKILLS: ["firefighting", "roads", "electrical", "drainage"],
+  // Mirrors civicpulse/scenarios.py SCENARIOS.
+  SCENARIOS: ["normal", "surge", "few_teams", "specialized", "team_failure", "dynamic_arrivals"],
 };
 
 // Mirrors civicpulse/models.py IncidentStatus and TeamStatus, in lifecycle order.

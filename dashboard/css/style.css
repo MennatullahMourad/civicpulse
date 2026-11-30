@@ -173,6 +173,7 @@ code { background: var(--slate-50); padding: 1px 6px; border-radius: 6px; font-s
   background: var(--red); color: #fff; font-size: 11px; font-weight: 700;
   display: grid; place-items: center;
 }
+.bell-count[hidden] { display: none; }
 .topbar-user { display: flex; align-items: center; gap: 10px; }
 
 .view { padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 20px; }
@@ -633,6 +634,9 @@ td.nowrap, th.nowrap { white-space: nowrap; }
   .topbar-user { display: none; }
   .chip { white-space: normal; }
   .view { padding: 16px; }
+  .simbar { padding: 10px 16px; }
+  .simbar-sep { display: none; }
+  .simbar-status { margin-left: 0; width: 100%; }
   .kpis, .kpis-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .team-grid { grid-template-columns: minmax(0, 1fr); }
   .donut-wrap { grid-template-columns: minmax(0, 1fr); }
@@ -677,6 +681,20 @@ td.nowrap, th.nowrap { white-space: nowrap; }
 .toast-error { background: var(--red); }
 .toast-out { opacity: 0; transform: translateY(6px); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Simulation controls (#18) ---------- */
+.simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 10px 28px;
+  background: var(--card); border-bottom: 1px solid var(--line); }
+.simbar[hidden] { display: none; }
+.simbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.simbar-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.simbar-field select, .simbar-field input { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--card); }
+.simbar-field input { width: 72px; }
+.simbar-field select:focus-visible, .simbar-field input:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--blue-600); }
+.simbar-sep { width: 1px; height: 26px; background: var(--line); }
+.simbar-status { margin-left: auto; color: var(--muted); font-size: 13px; }
+.review-actions { display: inline-flex; gap: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn.busy::after, .toast { animation: none; }

@@ -13,14 +13,17 @@ Pages.reports = {
   title: "Reports",
   subtitle: "All incidents in the current simulation run",
 
-  mount(view, { state, query }) {
-    const f = {
+  saved: null,   // filters kept across live refreshes (time moved, an action finished)
+
+  mount(view, { state, query, keep }) {
+    const f = keep && Pages.reports.saved ? Pages.reports.saved : {
       status: STATUS_FILTERS[query.status] ? query.status : "all",
       priority: query.priority || "all",
       category: query.category || "all",
       wait: query.wait === "long" ? "long" : "any",
       text: "",
     };
+    Pages.reports.saved = f;
     const options = (pairs, selected) => pairs.map(([v, l]) => `<option value="${v}" ${v === selected ? "selected" : ""}>${l}</option>`).join("");
 
     view.innerHTML = `
@@ -39,7 +42,7 @@ Pages.reports = {
             <select id="f-wait">${options([["any", "Any"], ["long", `Over ${CONFIG.ESCALATION_WAIT_MIN} min, not started`]], f.wait)}</select>
           </label>
           <label class="field">Search
-            <input id="f-text" type="search" placeholder="ID, area or description">
+            <input id="f-text" type="search" placeholder="ID, area or description" value="${esc(f.text)}">
           </label>
           <span class="spacer"></span>
           <button id="f-reset" class="btn btn-ghost">Reset filters</button>
@@ -65,6 +68,15 @@ Pages.reports = {
     const urgency = Derive.byUrgency(state.time);
     const sorted = [...state.incidents].sort((a, b) =>
       (Derive.isOpen(b) - Derive.isOpen(a)) || (Derive.isOpen(a) ? urgency(a, b) : b.reported_at - a.reported_at));
+
+    // needs_review: the operator accepts or rejects it first; validated: it can be planned.
+    function rowActions(i) {
+      if (i.status === "needs_review") {
+        return `<span class="review-actions">${actionButton(`${icon("ok")} Accept`, "btn-ghost", "review", { id: i.id, accept: 1 })}
+          ${actionButton(`${icon("no")} Reject`, "btn-ghost", "review", { id: i.id, accept: 0 })}</span> `;
+      }
+      return i.status === "validated" ? actionButton("Assign", "btn-ghost", "plan") + " " : "";
+    }
 
     function render() {
       const text = f.text.trim().toLowerCase();
@@ -93,7 +105,7 @@ Pages.reports = {
             <td class="nowrap num">${fmt.simClock(i.reported_at)}</td>
             <td class="nowrap num ${late ? "late-text" : ""}">${Derive.isOpen(i) ? fmt.duration(Derive.waited(i, state.time)) : "–"}</td>
             <td class="nowrap num">${eta}</td>
-            <td class="nowrap">${Derive.isUnassigned(i) ? actionButton("Assign", "btn-ghost", "plan") + " " : ""}<a class="btn btn-ghost" href="#map/${i.id}">Map</a></td>
+            <td class="nowrap">${rowActions(i)}<a class="btn btn-ghost" href="#map/${i.id}">Map</a></td>
           </tr>`;
       }).join("") || `<tr><td colspan="12">${emptyState("No incidents match these filters.")}</td></tr>`;
     }
