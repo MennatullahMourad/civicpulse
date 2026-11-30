@@ -37,19 +37,19 @@ _SMALL_ROSTER = (          # one team per skill
     ("TEAM-4", "Drainage Crew 1", ("drainage",)),
 )
 
-_SPECIALIZED_ROSTER = (    # three electrical teams, one of everything else
-    ("TEAM-1", "Fire Unit Alpha", ("firefighting",)),
-    ("TEAM-2", "Roads Crew 1", ("roads",)),
-    ("TEAM-3", "Electrical Crew 1", ("electrical",)),
+_SPECIALIZED_ROSTER = (    # electrical is over-supplied, roads is scarce; the multi-skill
+    ("TEAM-1", "Fire Unit Alpha", ("firefighting",)),          # crew is the only flexible
+    ("TEAM-2", "Roads Crew 1", ("roads",)),                    # capacity, so a good plan
+    ("TEAM-3", "Electrical Crew 1", ("electrical",)),          # must send it to roads work
     ("TEAM-4", "Electrical Crew 2", ("electrical",)),
-    ("TEAM-5", "Electrical Crew 3", ("electrical",)),
+    ("TEAM-5", "Multi-skill Crew", ("roads", "electrical")),
     ("TEAM-6", "Drainage Crew 1", ("drainage",)),
 )
 
 # --- Scenario sizes and mixes (PROPOSED; justify in the report) ---------------
 # Share of incidents per category: fire, pothole, streetlight, drainage, traffic_sign
 _BALANCED_MIX = (0.10, 0.30, 0.25, 0.20, 0.15)
-_ROADS_HEAVY_MIX = (0.05, 0.55, 0.10, 0.20, 0.10)   # "specialized": most work needs roads
+_ROADS_HEAVY_MIX = (0.05, 0.45, 0.20, 0.15, 0.15)   # "specialized": roads is the busiest skill
 
 SCENARIO_SPECS = {
     #                    incidents  roster              category mix       arrives later
