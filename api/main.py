@@ -234,9 +234,18 @@ def tick(body: TickRequest) -> dict:
 def get_analytics() -> dict:
     if RESULTS_SUMMARY.exists():
         with RESULTS_SUMMARY.open(encoding="utf-8") as f:
-            rows = [{k: (v if k in ("scenario", "solver") else float(v) if v.strip() else None) for k, v in row.items()}
-                    for row in csv.DictReader(f)]
+rows = [
+                {
+                    k: (
+                        v if k in ("scenario", "solver")
+                        else float(v) if v.strip() else None
+                    )
+                    for k, v in row.items()
+                }
+                for row in csv.DictReader(f)
+            ]
         return {"sample": False, "rows": rows}
+
     return json.loads(SAMPLE_ANALYTICS.read_text(encoding="utf-8"))
 
 
