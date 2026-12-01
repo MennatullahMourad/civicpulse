@@ -228,13 +228,11 @@ def tick(body: TickRequest) -> dict:
     with STATE.lock:
         STATE.sim.tick(body.minutes)
         return STATE.sim.state()
-
-
 @app.get("/analytics")
 def get_analytics() -> dict:
     if RESULTS_SUMMARY.exists():
         with RESULTS_SUMMARY.open(encoding="utf-8") as f:
-rows = [
+              rows = [
                 {
                     k: (
                         v if k in ("scenario", "solver")
@@ -247,8 +245,6 @@ rows = [
         return {"sample": False, "rows": rows}
 
     return json.loads(SAMPLE_ANALYTICS.read_text(encoding="utf-8"))
-
-
 @app.post("/reset")
 def reset(body: ResetRequest | None = None) -> dict:
     body = body or ResetRequest()
