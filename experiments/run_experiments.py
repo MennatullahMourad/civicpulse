@@ -10,10 +10,10 @@ from pathlib import Path
 from statistics import mean, stdev
 from time import perf_counter
 
-from Civicpulse import config, scenarios as scenario_module
-from Civicpulse.evaluation import evaluate
-from Civicpulse.simulation import Simulation
-from Civicpulse.solvers import SOLVERS
+from civicpulse import config, scenarios as scenario_module
+from civicpulse.evaluation import evaluate
+from civicpulse.simulation import Simulation
+from civicpulse.solvers import SOLVERS
 
 
 METRICS = [
