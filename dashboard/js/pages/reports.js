@@ -71,11 +71,12 @@ Pages.reports = {
 
     // needs_review: the operator accepts or rejects it first; validated: it can be planned.
     function rowActions(i) {
-      if (i.status === "needs_review") {
+      const map = `<a class="btn btn-ghost" href="#map/${i.id}">Map</a>`;
+      if (i.status === "needs_review") {   // stacked, so the row stays inside the table width
         return `<span class="review-actions">${actionButton(`${icon("ok")} Accept`, "btn-ghost", "review", { id: i.id, accept: 1 })}
-          ${actionButton(`${icon("no")} Reject`, "btn-ghost", "review", { id: i.id, accept: 0 })}</span> `;
+${actionButton(`${icon("no")} Reject`, "btn-ghost", "review", { id: i.id, accept: 0 })}${map}</span>`;
       }
-      return i.status === "validated" ? actionButton("Assign", "btn-ghost", "plan") + " " : "";
+      return (i.status === "validated" ? actionButton("Assign", "btn-ghost", "plan") + " " : "") + map;
     }
 
     function render() {
@@ -105,7 +106,7 @@ Pages.reports = {
             <td class="nowrap num">${fmt.simClock(i.reported_at)}</td>
             <td class="nowrap num ${late ? "late-text" : ""}">${Derive.isOpen(i) ? fmt.duration(Derive.waited(i, state.time)) : "–"}</td>
             <td class="nowrap num">${eta}</td>
-            <td class="nowrap">${rowActions(i)}<a class="btn btn-ghost" href="#map/${i.id}">Map</a></td>
+            <td class="nowrap">${rowActions(i)}</td>
           </tr>`;
       }).join("") || `<tr><td colspan="12">${emptyState("No incidents match these filters.")}</td></tr>`;
     }

@@ -11,7 +11,7 @@ Pages.teams = {
         <div class="card-head" style="margin-bottom:0">
           <div class="team-summary">
             <strong>${state.teams.length} teams</strong>
-            ${TEAM_STATUSES.map((st) => `${pill.team(st)}<span class="num">${s.teamsByStatus[st] || 0}</span>`).join(" ")}
+            ${TEAM_STATUSES.map((st) => `<span class="status-count">${pill.team(st)}<span class="num">${s.teamsByStatus[st] || 0}</span></span>`).join(" ")}
           </div>
           <div class="team-summary">
             <span class="muted">${state.proposal ? "A plan proposal is waiting for approval." : "No pending plan proposal."}</span>

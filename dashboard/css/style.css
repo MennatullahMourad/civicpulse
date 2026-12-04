@@ -530,6 +530,7 @@ td.nowrap, th.nowrap { white-space: nowrap; }
 /* ---------- Teams ---------- */
 
 .team-summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.status-count { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .team-card { display: flex; flex-direction: column; gap: 14px; }
 .team-card .head { display: flex; gap: 12px; align-items: center; }
@@ -694,7 +695,8 @@ td.nowrap, th.nowrap { white-space: nowrap; }
 .simbar-field select:focus-visible, .simbar-field input:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--blue-600); }
 .simbar-sep { width: 1px; height: 26px; background: var(--line); }
 .simbar-status { margin-left: auto; color: var(--muted); font-size: 13px; }
-.review-actions { display: inline-flex; gap: 6px; }
+.review-actions { display: inline-flex; flex-direction: column; gap: 4px; vertical-align: middle; margin-right: 6px; }
+.review-actions .btn { justify-content: flex-start; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn.busy::after, .toast { animation: none; }
