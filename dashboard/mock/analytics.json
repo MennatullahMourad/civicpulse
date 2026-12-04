@@ -1,28 +1,28 @@
 {
   "sample": true,
   "rows": [
-    { "scenario": "normal", "solver": "nearest", "objective_mean": 4120, "objective_std": 610, "max_critical_response_mean": 19.2, "total_travel_mean": 398, "unassigned_mean": 0.0 },
-    { "scenario": "normal", "solver": "greedy", "objective_mean": 4150, "objective_std": 590, "max_critical_response_mean": 18.7, "total_travel_mean": 405, "unassigned_mean": 0.0 },
-    { "scenario": "normal", "solver": "aco", "objective_mean": 4185, "objective_std": 600, "max_critical_response_mean": 19.5, "total_travel_mean": 391, "unassigned_mean": 0.0 },
+    { "scenario": "normal", "solver": "nearest", "objective_mean": 4120, "objective_std": 610, "max_critical_response_mean": 19.2, "total_travel_mean": 398, "n_unassigned_mean": 0.0 },
+    { "scenario": "normal", "solver": "greedy", "objective_mean": 4150, "objective_std": 590, "max_critical_response_mean": 18.7, "total_travel_mean": 405, "n_unassigned_mean": 0.0 },
+    { "scenario": "normal", "solver": "aco", "objective_mean": 4185, "objective_std": 600, "max_critical_response_mean": 19.5, "total_travel_mean": 391, "n_unassigned_mean": 0.0 },
 
-    { "scenario": "surge", "solver": "nearest", "objective_mean": 12840, "objective_std": 1900, "max_critical_response_mean": 30.1, "total_travel_mean": 842, "unassigned_mean": 1.3 },
-    { "scenario": "surge", "solver": "greedy", "objective_mean": 12610, "objective_std": 1850, "max_critical_response_mean": 31.0, "total_travel_mean": 851, "unassigned_mean": 1.2 },
-    { "scenario": "surge", "solver": "aco", "objective_mean": 12920, "objective_std": 1980, "max_critical_response_mean": 29.6, "total_travel_mean": 836, "unassigned_mean": 1.4 },
+    { "scenario": "surge", "solver": "nearest", "objective_mean": 12840, "objective_std": 1900, "max_critical_response_mean": 30.1, "total_travel_mean": 842, "n_unassigned_mean": 1.3 },
+    { "scenario": "surge", "solver": "greedy", "objective_mean": 12610, "objective_std": 1850, "max_critical_response_mean": 31.0, "total_travel_mean": 851, "n_unassigned_mean": 1.2 },
+    { "scenario": "surge", "solver": "aco", "objective_mean": 12920, "objective_std": 1980, "max_critical_response_mean": 29.6, "total_travel_mean": 836, "n_unassigned_mean": 1.4 },
 
-    { "scenario": "few_teams", "solver": "nearest", "objective_mean": 11730, "objective_std": 2100, "max_critical_response_mean": 37.4, "total_travel_mean": 604, "unassigned_mean": 1.8 },
-    { "scenario": "few_teams", "solver": "greedy", "objective_mean": 11980, "objective_std": 2200, "max_critical_response_mean": 36.9, "total_travel_mean": 597, "unassigned_mean": 1.9 },
-    { "scenario": "few_teams", "solver": "aco", "objective_mean": 11690, "objective_std": 2050, "max_critical_response_mean": 37.8, "total_travel_mean": 611, "unassigned_mean": 1.7 },
+    { "scenario": "few_teams", "solver": "nearest", "objective_mean": 11730, "objective_std": 2100, "max_critical_response_mean": 37.4, "total_travel_mean": 604, "n_unassigned_mean": 1.8 },
+    { "scenario": "few_teams", "solver": "greedy", "objective_mean": 11980, "objective_std": 2200, "max_critical_response_mean": 36.9, "total_travel_mean": 597, "n_unassigned_mean": 1.9 },
+    { "scenario": "few_teams", "solver": "aco", "objective_mean": 11690, "objective_std": 2050, "max_critical_response_mean": 37.8, "total_travel_mean": 611, "n_unassigned_mean": 1.7 },
 
-    { "scenario": "specialized", "solver": "nearest", "objective_mean": 5960, "objective_std": 880, "max_critical_response_mean": 23.8, "total_travel_mean": 488, "unassigned_mean": 0.2 },
-    { "scenario": "specialized", "solver": "greedy", "objective_mean": 6040, "objective_std": 860, "max_critical_response_mean": 24.3, "total_travel_mean": 493, "unassigned_mean": 0.3 },
-    { "scenario": "specialized", "solver": "aco", "objective_mean": 6110, "objective_std": 900, "max_critical_response_mean": 23.5, "total_travel_mean": 481, "unassigned_mean": 0.2 },
+    { "scenario": "specialized", "solver": "nearest", "objective_mean": 5960, "objective_std": 880, "max_critical_response_mean": 23.8, "total_travel_mean": 488, "n_unassigned_mean": 0.2 },
+    { "scenario": "specialized", "solver": "greedy", "objective_mean": 6040, "objective_std": 860, "max_critical_response_mean": 24.3, "total_travel_mean": 493, "n_unassigned_mean": 0.3 },
+    { "scenario": "specialized", "solver": "aco", "objective_mean": 6110, "objective_std": 900, "max_critical_response_mean": 23.5, "total_travel_mean": 481, "n_unassigned_mean": 0.2 },
 
-    { "scenario": "team_failure", "solver": "nearest", "objective_mean": 7720, "objective_std": 1300, "max_critical_response_mean": 27.9, "total_travel_mean": 529, "unassigned_mean": 0.6 },
-    { "scenario": "team_failure", "solver": "greedy", "objective_mean": 7650, "objective_std": 1340, "max_critical_response_mean": 27.2, "total_travel_mean": 522, "unassigned_mean": 0.6 },
-    { "scenario": "team_failure", "solver": "aco", "objective_mean": 7690, "objective_std": 1280, "max_critical_response_mean": 28.4, "total_travel_mean": 534, "unassigned_mean": 0.7 },
+    { "scenario": "team_failure", "solver": "nearest", "objective_mean": 7720, "objective_std": 1300, "max_critical_response_mean": 27.9, "total_travel_mean": 529, "n_unassigned_mean": 0.6 },
+    { "scenario": "team_failure", "solver": "greedy", "objective_mean": 7650, "objective_std": 1340, "max_critical_response_mean": 27.2, "total_travel_mean": 522, "n_unassigned_mean": 0.6 },
+    { "scenario": "team_failure", "solver": "aco", "objective_mean": 7690, "objective_std": 1280, "max_critical_response_mean": 28.4, "total_travel_mean": 534, "n_unassigned_mean": 0.7 },
 
-    { "scenario": "dynamic_arrivals", "solver": "nearest", "objective_mean": 7380, "objective_std": 1050, "max_critical_response_mean": 23.4, "total_travel_mean": 579, "unassigned_mean": 0.2 },
-    { "scenario": "dynamic_arrivals", "solver": "greedy", "objective_mean": 7420, "objective_std": 1020, "max_critical_response_mean": 23.9, "total_travel_mean": 586, "unassigned_mean": 0.2 },
-    { "scenario": "dynamic_arrivals", "solver": "aco", "objective_mean": 7290, "objective_std": 1080, "max_critical_response_mean": 23.1, "total_travel_mean": 571, "unassigned_mean": 0.1 }
+    { "scenario": "dynamic_arrivals", "solver": "nearest", "objective_mean": 7380, "objective_std": 1050, "max_critical_response_mean": 23.4, "total_travel_mean": 579, "n_unassigned_mean": 0.2 },
+    { "scenario": "dynamic_arrivals", "solver": "greedy", "objective_mean": 7420, "objective_std": 1020, "max_critical_response_mean": 23.9, "total_travel_mean": 586, "n_unassigned_mean": 0.2 },
+    { "scenario": "dynamic_arrivals", "solver": "aco", "objective_mean": 7290, "objective_std": 1080, "max_critical_response_mean": 23.1, "total_travel_mean": 571, "n_unassigned_mean": 0.1 }
   ]
 }

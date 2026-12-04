@@ -142,7 +142,7 @@ One row per (scenario, solver), from `experiments/results/summary.csv`.
       "objective_std": 470,
       "max_critical_response_mean": 17.2,   // minutes
       "total_travel_mean": 351,             // minutes
-      "unassigned_mean": 0.0                // incidents
+      "n_unassigned_mean": 0.0                // incidents
     }
   ]
 }

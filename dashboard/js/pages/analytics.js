@@ -10,7 +10,7 @@ const METRICS = [
   { key: "objective_mean", std: "objective_std", title: "Objective J (mean ± std)", note: "Weighted response + travel + unassigned penalty. Lower is better.", digits: 0 },
   { key: "max_critical_response_mean", title: "Worst critical response (min)", note: "Latest arrival at a critical incident. Lower is better.", digits: 1 },
   { key: "total_travel_mean", title: "Total travel (min)", note: "Sum of travel time over all team routes. Lower is better.", digits: 0 },
-  { key: "unassigned_mean", title: "Unassigned incidents", note: "Incidents left without a team. Lower is better.", digits: 1 },
+  { key: "n_unassigned_mean", title: "Unassigned incidents", note: "Incidents left without a team. Lower is better.", digits: 1 },
 ];
 
 const scenarioLabel = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
