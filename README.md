@@ -38,7 +38,11 @@ civicpulse/
 │   │   └── aco.py             MAX-MIN Ant System
 │   ├── evaluation.py          objective J and metrics, used by everything        [shared contract]
 │   └── simulation.py          simulation clock (experiments and live demo)
-├── experiments/run_experiments.py
+├── experiments/
+│   ├── run_experiments.py     solvers compared on the same fixed problem (minute 0)
+│   ├── run_simulation_experiments.py   solvers compared over the full simulated shift
+│   ├── tune_aco.py            ACO parameter tuning
+│   └── results/               CSV results and plots
 ├── api/main.py                FastAPI backend for the dashboard
 ├── dashboard/                 operations dashboard (HTML / CSS / JS)
 ├── tests/
@@ -80,9 +84,11 @@ on their own once the function exists.
 | What | Command |
 |---|---|
 | Tests | `pytest` |
-| Experiments | `python -m experiments.run_experiments` |
-| API | `uvicorn api.main:app --reload`, then open http://127.0.0.1:8000/docs |
-| Dashboard | open `dashboard/index.html` in a browser while the API runs |
+| Experiments (fixed problem) | `python -m experiments.run_experiments` |
+| Experiments (full simulation) | `python -m experiments.run_simulation_experiments` |
+| ACO tuning | `python -m experiments.tune_aco` |
+| API | `python -m uvicorn api.main:app`, then open http://127.0.0.1:8000/docs |
+| Dashboard | `python -m http.server 5500 -d dashboard` while the API runs, then open http://localhost:5500 |
 
 ## Design decisions
 

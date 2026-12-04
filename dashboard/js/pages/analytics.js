@@ -17,7 +17,7 @@ const scenarioLabel = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g
 
 Pages.analytics = {
   title: "Analytics",
-  subtitle: "Solver comparison across experiment scenarios",
+  subtitle: "Solver comparison on the same fixed problem per scenario and seed (experiments/run_experiments.py)",
 
   async mount(view) {
     view.innerHTML = `<div class="chart-grid">${METRICS.map(() => skeleton.card(280)).join("")}</div>`;

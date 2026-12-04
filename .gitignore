@@ -9,5 +9,5 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
-experiments/results/*
-!experiments/results/.gitkeep
+# Final experiment results are committed; tuning runs are copied to docs/figures instead.
+experiments/results/tuning/

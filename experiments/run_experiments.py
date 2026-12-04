@@ -1,4 +1,16 @@
-"""Run every scenario x seed x solver and save the results."""
+"""Run every scenario x seed x solver and save the results.
+
+Every solver gets the same fixed problem: the incidents and teams of the scenario at minute 0,
+solved once. Reports that arrive later (dynamic_arrivals) and the team failure (team_failure)
+are therefore not part of this comparison; run_simulation_experiments.py measures those over
+the full simulated shift.
+
+Usage:
+    python -m experiments.run_experiments            # all scenarios, config.N_SEEDS seeds
+    python -m experiments.run_experiments --seeds 3  # quick check
+
+Output (experiments/results/): results.csv, summary.csv, objective_comparison.png
+"""
 
 from __future__ import annotations
 
