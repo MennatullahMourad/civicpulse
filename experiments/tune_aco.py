@@ -12,10 +12,11 @@ Method
   3. Pick, for each parameter, the value with the lowest mean gap.
   4. Validation set: different instances. Compare the chosen setting with the defaults, paired,
      with a Wilcoxon signed-rank test. A setting is only worth adopting if it wins here too.
-  5. Convergence plot: best J per iteration, for the chosen setting.
+  5. Convergence plot: best J per iteration, for the recommended setting (the chosen one only
+     if it also wins on the validation set, otherwise the current defaults).
 
-Instances come from scenarios.generate once it is implemented (#3). Until then they are random
-problems inside Cairo, generated here with fixed seeds, so every run gives the same numbers.
+Instances come from scenarios.generate (all six scenarios, fixed seeds), so every run gives the
+same numbers. random_problem is the fallback used if scenarios.generate is not available.
 
 Output: experiments/results/tuning/
     runs.csv          one row per (setting, instance)

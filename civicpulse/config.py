@@ -1,7 +1,8 @@
 """Project-wide constants.
 
 No logic lives here: only numbers and mappings that every module reads.
-Values marked "PROPOSED" must be justified in the report before the final runs.
+Values marked "PROPOSED" are design choices, not measured from real operations; their reasoning
+is in docs/TECHNICAL_REPORT.md.
 """
 
 # --- Incident categories and the skill each one requires -------------------

@@ -46,7 +46,7 @@ _SPECIALIZED_ROSTER = (    # electrical is over-supplied, roads is scarce; the m
     ("TEAM-6", "Drainage Crew 1", ("drainage",)),
 )
 
-# --- Scenario sizes and mixes (PROPOSED; justify in the report) ---------------
+# --- Scenario sizes and mixes (PROPOSED; see docs/TECHNICAL_REPORT.md) --------
 # Share of incidents per category: fire, pothole, streetlight, drainage, traffic_sign
 _BALANCED_MIX = (0.10, 0.30, 0.25, 0.20, 0.15)
 _ROADS_HEAVY_MIX = (0.05, 0.45, 0.20, 0.15, 0.15)   # "specialized": roads is the busiest skill
