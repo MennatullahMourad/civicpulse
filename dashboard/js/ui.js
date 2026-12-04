@@ -120,7 +120,7 @@ function categoryTile(cat) {
 }
 
 // Actions that need the backend (Api.live). Without the API they show disabled, with a tip.
-const OFFLINE_TIP = "Start the API to use this: uvicorn api.main:app";
+const OFFLINE_TIP = "Start the API to use this: python -m uvicorn api.main:app";
 function disabledButton(label, cls = "btn-ghost", tip = OFFLINE_TIP) {
   return `<span class="tip" data-tip="${esc(tip)}" tabindex="0"><button class="btn ${cls}" disabled>${label}</button></span>`;
 }

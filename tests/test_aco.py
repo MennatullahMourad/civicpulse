@@ -72,7 +72,7 @@ def test_never_worse_than_its_greedy_start(seed):
 def test_history_never_gets_worse():
     solver = ACOSolver(**FAST)
     solver.solve(random_problem(1))
-    assert all(b <= a + 1e-9 for a, b in zip(solver.history, solver.history[1:]))
+    assert all(b <= a + 1e-9 for a, b in zip(solver.history, solver.history[1:], strict=False))
 
 
 def test_shift_limit_leaves_incident_unassigned():

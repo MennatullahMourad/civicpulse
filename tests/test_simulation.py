@@ -1,7 +1,7 @@
 """Simulation clock (#12). Runs on hand-made instances, so it does not need scenarios.generate."""
 import pytest
 
-from civicpulse.models import Incident, IncidentStatus, Team, TeamStatus
+from civicpulse.models import Incident, IncidentStatus, Team
 from civicpulse.simulation import Simulation
 from civicpulse.solvers import ACOSolver
 from tests.helpers import HELIOPOLIS, MAADI, NASR_CITY, TAHRIR, tiny_problem

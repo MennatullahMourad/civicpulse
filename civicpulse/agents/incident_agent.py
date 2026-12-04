@@ -12,7 +12,8 @@ TRANSITIONS: dict[IncidentStatus, set[IncidentStatus]] = {
     IncidentStatus.REPORTED: {IncidentStatus.VALIDATED, IncidentStatus.NEEDS_REVIEW, IncidentStatus.REJECTED},
     IncidentStatus.NEEDS_REVIEW: {IncidentStatus.VALIDATED, IncidentStatus.REJECTED},
     IncidentStatus.VALIDATED: {IncidentStatus.ASSIGNED},
-    IncidentStatus.ASSIGNED: {IncidentStatus.IN_PROGRESS, IncidentStatus.VALIDATED},  # back to VALIDATED on replanning
+    # ASSIGNED can go back to VALIDATED when replanning moves the incident.
+    IncidentStatus.ASSIGNED: {IncidentStatus.IN_PROGRESS, IncidentStatus.VALIDATED},
     IncidentStatus.IN_PROGRESS: {IncidentStatus.RESOLVED},
     IncidentStatus.RESOLVED: set(),
     IncidentStatus.REJECTED: set(),

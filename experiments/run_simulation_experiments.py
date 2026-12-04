@@ -68,8 +68,13 @@ def run_one(job: tuple[str, int, str]) -> dict:
     agents = list(sim.incident_agents.values())
     served = [a for a in agents if a.started_at is not None]
     unserved = [a for a in agents if a.started_at is None and a.incident.status != IncidentStatus.REJECTED]
-    weight = lambda a: config.PRIORITY_WEIGHT[a.incident.priority]
-    wait = lambda a: a.started_at - a.incident.reported_at
+
+    def weight(a) -> float:
+        return config.PRIORITY_WEIGHT[a.incident.priority]
+
+    def wait(a) -> float:
+        return a.started_at - a.incident.reported_at
+
     critical = [wait(a) for a in served if a.incident.priority == "critical"]
     kinds = Counter(m.performative.value for m in sim.bus.log)
 
@@ -144,7 +149,7 @@ def plot(rows: list[dict], out_dir: Path) -> None:
               ("realized_cost", "Realized cost")]
     fig, axes = plt.subplots(2, 2, figsize=(14, 8))
     width = 0.8 / len(solvers)
-    for ax, (metric, title) in zip(axes.flat, panels):
+    for ax, (metric, title) in zip(axes.flat, panels, strict=True):
         for k, solver in enumerate(solvers):
             means, errs = [], []
             for sc in scenarios:

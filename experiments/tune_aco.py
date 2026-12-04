@@ -151,10 +151,9 @@ def choose(summary: list[dict]) -> dict:
     by_setting = {s["setting"]: s for s in summary}
     chosen = dict(base)
     for param, values in GRID.items():
-        def gap(v):
-            key = "default" if v == base[param] else f"{param}={v}"
-            return by_setting[key]["mean_gap_pct"]
-        chosen[param] = min(values, key=lambda v: (gap(v), v != base[param]))   # a tie keeps the default
+        ranked = [(by_setting["default" if v == base[param] else f"{param}={v}"]["mean_gap_pct"],
+                   v != base[param], v) for v in values]
+        chosen[param] = min(ranked)[2]   # lowest gap; on a tie the default (False) comes first
     return chosen
 
 
@@ -201,7 +200,7 @@ def plot_parameters(summary: list[dict], path: Path) -> None:
     base = {k: config.ACO_DEFAULTS[k] for k in GRID}
     by_setting = {s["setting"]: s for s in summary}
     fig, axes = plt.subplots(1, len(GRID), figsize=(14, 3.6), sharey=True)
-    for ax, (param, values) in zip(axes, GRID.items()):
+    for ax, (param, values) in zip(axes, GRID.items(), strict=True):
         gaps = [by_setting["default" if v == base[param] else f"{param}={v}"]["mean_gap_pct"] for v in values]
         colors = ["#1E63E9" if v == base[param] else "#9DB7E8" for v in values]
         ax.bar([str(v) for v in values], gaps, color=colors)

@@ -67,7 +67,7 @@ def check_implemented(solver, name: str) -> None:
     try:
         solver.solve(Problem(incidents=[], teams=[], eligibility={}))
     except NotImplementedError:
-        raise HTTPException(501, f"Solver '{name}' is not implemented yet")
+        raise HTTPException(501, f"Solver '{name}' is not implemented yet") from None
 
 
 class State:

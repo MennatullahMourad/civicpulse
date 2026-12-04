@@ -24,7 +24,7 @@ opens Reports with filters set. Work Orders, Alerts, Members and Settings are pl
 Start the API from the repository root, then serve the dashboard:
 
 ```bash
-uvicorn api.main:app            # http://127.0.0.1:8000
+python -m uvicorn api.main:app  # http://127.0.0.1:8000
 python -m http.server 5500 -d dashboard
 ```
 

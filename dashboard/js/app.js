@@ -167,7 +167,7 @@ const App = {
       const banner = document.createElement("div");
       banner.className = "offline-banner";
       banner.innerHTML = `${icon("alert")} <span>${FORCE_MOCK ? "Mock data (?mock)." : "The API is not running, so this is mock data."}
-        Actions are disabled. Start it from the repository root with <code>uvicorn api.main:app</code> and reload.</span>`;
+        Actions are disabled. Start it from the repository root with <code>python -m uvicorn api.main:app</code> and reload.</span>`;
       document.querySelector(".main").prepend(banner);
     }
     // With the live API, every page change reads /state again: time and reports move on.

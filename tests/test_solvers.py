@@ -5,7 +5,7 @@ import pytest
 
 from civicpulse import config
 from civicpulse.evaluation import evaluate
-from civicpulse.models import Incident, Plan, Problem, Team
+from civicpulse.models import Incident, Problem, Team
 from civicpulse.scenarios import SCENARIOS, generate
 from civicpulse.solvers import SOLVERS, GreedySolver, NearestSolver
 from tests.helpers import HELIOPOLIS, MAADI, TAHRIR, tiny_problem
