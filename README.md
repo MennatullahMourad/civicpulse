@@ -46,10 +46,10 @@ civicpulse/
 ├── api/main.py                FastAPI backend for the dashboard
 ├── dashboard/                 operations dashboard (HTML / CSS / JS)
 ├── tests/
-└── docs/
+└── docs/                      technical report and figures
 ```
 
-Team guide (Arabic): [docs/CivicPulse_Team_Guide.pdf](docs/CivicPulse_Team_Guide.pdf)
+Full design, experiments and results: [docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md)
 
 Files marked **shared contract** are used by every other module. Changing them needs team agreement
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
